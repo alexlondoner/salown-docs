@@ -1,4 +1,4 @@
-# HANDOFF — BOOKSY-PAYMENT-DISPLAY (2026-11-27, updated 2026-11-29) · RELEASE CANDIDATE `60a10946` on live Admin lineage, NOT pushed, NOT released
+# HANDOFF — BOOKSY-PAYMENT-DISPLAY (2026-11-27, updated 2026-11-29) · RELEASED `98e0efe41e0d8b29` (29 Nov 18:13Z) from `60a10946`; main twin NOT done
 
 **Status:** `IN_PROGRESS` (local). Branch `work/booksy-payment-display`, worktree `~/release-work/booksy-payment-display-20261127/wt`, base = live Admin source `5b7cae07` (R-2026-11-26-A lineage). Claim `BOOKSY-PAYMENT-DISPLAY--alish--booksy-payment-display.claim` pushed to main (`5068742e`), `working`, 4 paths. **No product push, no deploy, no mail, no data/settings write, no import/replay.**
 
@@ -69,3 +69,11 @@ Node v24.14.1 · npm 11.11.0 · vite 8.0.14 · vitest 4.1.9 · typescript 6.0.3 
 ## 6.4 Concrete release approval requested (NOT executed)
 Approve **`hosting:salown` only** from pin `60a10946…` (tree `3f7c2209…`) built clean from `release/booksy-payment-display-on-live-baecd203`, deploy from a CLEAN checkout of that exact commit; immediately before: re-read the live version (must be `cfdd57a7a78dadd1`, else stop). After: served bytes must equal the manifest 102/102; owner opens the Antonio booking (Total £32 / Deposit paid −£10 / Remaining £22) in Bookings and in the calendar sidebar; ledger row `R-2026-11-29-?` with rollback `cfdd57a7a78dadd1`; **then** main twin (separate step: cherry-pick `60a10946` onto main on top of `d376a589`, expect no conflict, update claim/ROADMAP, release the claim). Update the claim note (still names base `5b7cae07`) at that time.
 **Still open and separate:** prepaid checkout fallback (`resolveDeskPrePaid`/`resolvePrePaidAmount` treat the booking price as paid under a `prepaid` setting with nothing stored); Staff readers not compared; cause of the owner's earlier stale display unverified.
+
+---
+# 7. RELEASED (2026-11-29 18:13Z) — see RELEASE_LEDGER `R-2026-11-29-A`
+- `hosting:salown` `cfdd57a7a78dadd1` → **`98e0efe41e0d8b29`**, pin `60a1094652b996365211a9c9036d4f14b6d3289b`, one deploy command, exit 0. Served **102/102 SHA-256 == manifest**; other 9 sites, 165 Functions and both rules releases unchanged (baselines in `~/release-work/booksy-payment-display-20261127/release-prep/{pre,post}-*`; deploy log `deploy-admin.txt`; `PRE-RELEASE-RECORD.txt`). Release branch `release/booksy-payment-display-on-live-baecd203` @ `60a10946` pushed (no main).
+- Coordination: SCHEDULE-EDIT claim (`working`, local dev only, `e9950943` on local `work/schedule-edit`, paths disjoint) — no deploy overlap. Its later Admin release must re-pin on `98e0efe41e0d8b29`.
+- **Antonio's booking** is now CHECKED_OUT (27 Nov 18:18Z): `platformDepositAmount 10` + `paidAmount 22` = £32, CARD, no double charge.
+- **PENDING:** UI check of the pre-checkout payment block on a real open Booksy booking (1 exists, not visible in the list this session). Synthetic real-panel tests cover the matrix.
+- **NEXT (not done):** main twin (cherry-pick `60a10946` onto main, expect no conflict; main now `0409423a` + SCHEDULE-EDIT claim commits), claim release, ROADMAP row; cleanup of worktrees `rel`, `base`, `deploy`. **Still open:** prepaid checkout fallback; Staff readers vs this matrix; cause of the owner's earlier stale display unverified.
