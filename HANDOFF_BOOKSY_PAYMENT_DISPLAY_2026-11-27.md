@@ -1,4 +1,4 @@
-# HANDOFF — BOOKSY-PAYMENT-DISPLAY (2026-11-27, updated 2026-11-29) · RELEASED `98e0efe41e0d8b29` (29 Nov 18:13Z) from `60a10946`; main twin NOT done
+# HANDOFF — BOOKSY-PAYMENT-DISPLAY (2026-11-27, updated 2026-11-29) · RELEASED `98e0efe41e0d8b29` (29 Nov 18:13Z) from `60a10946`; MAIN TWIN DONE `e52a3689`, claim closed `599373ad`
 
 **Status:** `IN_PROGRESS` (local). Branch `work/booksy-payment-display`, worktree `~/release-work/booksy-payment-display-20261127/wt`, base = live Admin source `5b7cae07` (R-2026-11-26-A lineage). Claim `BOOKSY-PAYMENT-DISPLAY--alish--booksy-payment-display.claim` pushed to main (`5068742e`), `working`, 4 paths. **No product push, no deploy, no mail, no data/settings write, no import/replay.**
 
@@ -77,3 +77,33 @@ Approve **`hosting:salown` only** from pin `60a10946…` (tree `3f7c2209…`) bu
 - **Antonio's booking** is now CHECKED_OUT (27 Nov 18:18Z): `platformDepositAmount 10` + `paidAmount 22` = £32, CARD, no double charge.
 - **PENDING:** UI check of the pre-checkout payment block on a real open Booksy booking (1 exists, not visible in the list this session). Synthetic real-panel tests cover the matrix.
 - **NEXT (not done):** main twin (cherry-pick `60a10946` onto main, expect no conflict; main now `0409423a` + SCHEDULE-EDIT claim commits), claim release, ROADMAP row; cleanup of worktrees `rel`, `base`, `deploy`. **Still open:** prepaid checkout fallback; Staff readers vs this matrix; cause of the owner's earlier stale display unverified.
+
+---
+# 8. SOURCE CLOSURE (2026-11-29) + HANDOVER to the schedule-edit session
+**Done:** main twin = cherry-pick of `60a10946` onto `0409423a` in an isolated worktree → **`e52a3689`** (pushed to main, `[skip ci]`; 4 files; 3 of them blob-identical to the released ones, `BookingDetailPanel.tsx` differs only by the pre-existing one-line import-line difference between main and the live Admin lineage). Gates on that tree: 29 payment tests, 23 related files / **601 tests pass** (incl. Schedule DOM, christmasTemplate/campaignScheduleUi, public-salon `exists()`, settings save, checkout/prepaid), eslint clean, build OK. Claim `BOOKSY-PAYMENT-DISPLAY` **released** (`599373ad`; only my file removed; SCHEDULE-EDIT, BOOKSY-MULTISERVICE and the others untouched). SYNC.md line `1b72b7ae`. No deploy, no data/settings write, no mail in this step. Schedule-edit work (`e9950943`) NOT carried. UI check of the pre-checkout block stays **PENDING**.
+
+**For the schedule-edit session (SCHEDULE-EDIT claim, `work/schedule-edit`, `e9950943` local, based on `d376a589`):**
+1. **Live Admin is now `hosting:salown` `98e0efe41e0d8b29`** (source `60a1094652b996365211a9c9036d4f14b6d3289b`, branch `release/booksy-payment-display-on-live-baecd203`, = `baecd203` + the payment fix; served 102/102, manifest `~/release-work/booksy-payment-display-20261127/release-prep/admin-hosting-manifest.json`). Rollback of THAT release = `cfdd57a7a78dadd1`.
+2. **Main now contains the payment fix** (`e52a3689`). `git pull --rebase` onto main is expected to be conflict-free (your claimed paths are campaign/schedule files; mine were `BookingDetailPanel.tsx`, `platformPaymentSummary*.tsx` and a new test). Please do not edit those four files.
+3. **Your Admin release must be re-pinned on the then-live version** (`98e0efe41e0d8b29`, i.e. build from the live source pin lineage — `60a10946` — + only your Admin diff, as the Christmas and payment releases did), not straight from main; re-read the live version immediately before deploying and stop if it changed.
+4. **Do not deploy Admin 14:50–15:30Z on 30 Nov** (Christmas batch 3 at 15:00Z). Your new function (`salownCampaignScheduleEdit`) is a separate Functions deploy with its own approval; nothing here deployed it.
+5. Test facts you will hit: `CampaignSchedulePanel.dom.test.tsx` needs `functions/lib/marketing/campaignSchedulePlan.js` (transpile `campaignSchedulePlan.ts` with the functions' tsc, commonjs) and jsdom/@testing-library are not in `package.json` (run through an untracked vitest alias config); `futureStartKadimReaders.test.ts` is a pre-existing load failure on the live lineage (absent `staffCutoff`) but passes on main.
+6. Still open and not yours: prepaid checkout fallback, Staff readers vs the payment matrix, the owner's earlier stale-display cause (unverified).
+
+## 8.1 Deploy-time observation (recorded for honesty)
+`firebase deploy --only hosting:salown` also ran the **`salown-staff` entry's predeploy** (`npm run build:staff`) — both hosting entries in `firebase.json` run their predeploy script — which regenerated the tracked `hosting/staff-bundle/*` artifacts in the deploy checkout (`staff-CLriqZe3.js` → `staff-DX9cZGOe.js`, `index.html`): the checkout was clean when the pin/build were verified and had 3 build-artifact changes after the deploy. **Nothing of it was released:** only `hosting[salown]` released; `salown` ignores `staff-bundle/**`; `salown-staff` stayed `a446a22f5465163d`; served bytes 102/102. Not a source change; discard with the worktree.
+
+## 8.2 CLEANUP PLAN — NOTHING DELETED (needs explicit approval)
+Root `~/release-work/booksy-payment-display-20261127` (≈1.4 GB). Planned removal order (symlinked `node_modules` of `base`/`wt` point into `rel`, so remove those first); every step preceded by `git -C <wt> status --short` (must be clean except the listed untracked harness config / build artifacts) and the preservation check shown.
+
+| Path | Size | What it is | Preserved where (checked 29 Nov) | Plan |
+|---|---|---|---|---|
+| `…/base` | 33 MB | detached `baecd203` (live pin, comparison builds) | on origin (`release/christmas-schedule-sendnext-admin-gate-on-live-92a359de`) | `git worktree remove` |
+| `…/wt` | 33 MB | branch `work/booksy-payment-display` @ `cb7ed249` (OBSOLETE base `5b7cae07`) | **local only, not on origin**; superseded by pushed `60a10946` (same 4-file delta) and main `e52a3689` | remove worktree; **keep the branch ref** (tiny) until you confirm it can go, or delete it with an explicit OK |
+| `…/rel` | 316 MB (282 MB node_modules) | branch `release/booksy-payment-display-on-live-baecd203` @ `60a10946` | on origin (`git ls-remote` returns `60a10946…`); untracked `vitest.local.config.ts` = the documented test harness → **copy to `release-prep/` first (small)** | remove worktree; keep the pushed branch |
+| `…/deploy` | 316 MB | detached `60a10946`, the checkout the deploy ran from | same commit as `rel`, on origin; 3 build-artifact changes (see 8.1) | remove worktree with `--force` after noting them (discardable) |
+| `…/main-twin` | 713 MB (339 MB root + 330 MB `functions/node_modules`) | branch `work/booksy-payment-display-main-twin` @ `1b72b7ae` | ancestor of `origin/main` (`merge-base --is-ancestor` = yes), clean | remove worktree, delete the local branch (`git branch -d` succeeds only because merged) |
+| `…/release-prep` | 92 KB | manifests, pre/post baselines, `deploy-admin.txt`, `PRE-RELEASE-RECORD.txt` | **EVIDENCE — KEEP** | keep (optionally copy into docs `evidence/`) |
+| session scratchpad `/private/tmp/claude-501/-Users-alish/3b4c0451-26c9-4223-a2ed-6377635d6a0b/scratchpad` | 33 MB (32 MB `deps/` = jsdom/@testing-library used by the test harness) | session-owned temp | n/a | leave to session cleanup, or delete `deps/` after the harness config is archived |
+
+Not touched (other sessions): `~/release-work/schedule-edit-20261129`, `christmas-campaign-20261126`, all other `~/release-work/*`. Pre-delete gate for each: worktree list entry matches the table, `status` as described, preservation check re-run.
