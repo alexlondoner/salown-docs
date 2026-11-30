@@ -1,0 +1,91 @@
+diff --git a/src/i18n/dictionaries/en/staffApp.ts b/src/i18n/dictionaries/en/staffApp.ts
+index ab05eb0a..8c8df57b 100644
+--- a/src/i18n/dictionaries/en/staffApp.ts
++++ b/src/i18n/dictionaries/en/staffApp.ts
+@@ -183,6 +183,8 @@ export const staffApp = {
+     staleAlreadyNoShow:     'This booking is already marked as a no-show.',
+     staleAlreadyCheckedOut: 'This booking has already been checked out.',
+     staleUnknownStatus:     'This booking cannot be changed from its current state.',
++    awaitingPaymentNote: 'Waiting for the customer’s online payment. This is a temporary hold, not a confirmed booking yet — “Check out” and “No show” unlock once payment is confirmed. If it is not paid in time the hold is released automatically.',
++    staleAwaitingPayment:   'This booking is still waiting for the customer’s online payment, so it cannot be checked out or marked as a no-show yet.',
+     // The platform's own name (Booksy/Fresha/Treatwell) is DATA and is
+     // interpolated, never translated.
+     platformNote: 'This booking is from {{platform}}. To cancel or reschedule, ask the customer to do it in their {{platform}} account.',
+diff --git a/src/i18n/dictionaries/tr/staffApp.ts b/src/i18n/dictionaries/tr/staffApp.ts
+index 3fbd03de..48128d33 100644
+--- a/src/i18n/dictionaries/tr/staffApp.ts
++++ b/src/i18n/dictionaries/tr/staffApp.ts
+@@ -164,6 +164,8 @@ export const staffApp = {
+     staleAlreadyNoShow:     'Bu randevu zaten “gelmedi” olarak işaretlenmiş.',
+     staleAlreadyCheckedOut: 'Bu randevunun ödemesi zaten alınmış.',
+     staleUnknownStatus:     'Bu randevu mevcut durumundan değiştirilemez.',
++    awaitingPaymentNote: 'Müşterinin online ödemesi bekleniyor. Bu geçici bir tutmadır, henüz onaylı randevu değildir — ödeme onaylanınca “Ödeme al” ve “Gelmedi” işlemleri açılır. Süresinde ödenmezse tutma otomatik olarak serbest kalır.',
++    staleAwaitingPayment:   'Bu randevu hâlâ müşterinin online ödemesini bekliyor; henüz ödeme alınamaz veya gelmedi olarak işaretlenemez.',
+     platformNote: 'Bu randevu {{platform}} üzerinden alındı. İptal veya erteleme için müşterinin kendi {{platform}} hesabından yapması gerekir.',
+     anonymous: 'Randevusuz',
+   },
+diff --git a/src/staff/sheets/BookingDetailSheet.tsx b/src/staff/sheets/BookingDetailSheet.tsx
+index 0095b22c..b2e346ab 100644
+--- a/src/staff/sheets/BookingDetailSheet.tsx
++++ b/src/staff/sheets/BookingDetailSheet.tsx
+@@ -13,6 +13,7 @@ import { cancelBooking, markNoShow, BookingLifecycleTransitionError } from '../.
+ import { staffMoney } from '../lib/staffMoney'
+ import { displayStatusKey } from '../../utils/unpaidState'
+ import { bookingActionEligibility, type ActionDenialReason } from '../lib/bookingActionMatrix'
++import { isAwaitingPaymentHold } from '../../utils/bookingLifecycleGuard'
+ import { recordedBookingMinutes } from '../lib/bookingSpan'
+ import { bookingPaymentBreakdown, type PaymentBreakdown } from '../lib/bookingPaymentBreakdown'
+ import { addOnValueKind, resolveBookingBreakdown, type AddOnLine, type BookingBreakdown } from '../../utils/bookingAddOnLines'
+@@ -307,6 +308,7 @@ export default function BookingDetailSheet({ booking, barbers, servicesCatalog =
+       case 'already_no_show':     toast(t('staffApp.booking.staleAlreadyNoShow'));     break
+       case 'already_checked_out': toast(t('staffApp.booking.staleAlreadyCheckedOut'));  break
+       case 'status_unknown':      toast(t('staffApp.booking.staleUnknownStatus'));      break
++      case 'awaiting_payment':    toast(t('staffApp.booking.staleAwaitingPayment'));    break
+       default:                    toast(t(fallbackKey));                                break
+     }
+   }
+@@ -493,6 +495,16 @@ export default function BookingDetailSheet({ booking, barbers, servicesCatalog =
+           </button>
+         )}
+ 
++        {/* STAFF-PENDING-PAYMENT — a PENDING online-payment hold is shown, not hidden: the
++            salon can see the slot is spoken for. It is NOT a confirmed booking, so Checkout
++            and No-show are withheld (shared matrix) and the reason is stated here. */}
++        {isAwaitingPaymentHold(booking) && (
++          <div role="status" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '10px 12px', marginBottom: 10, background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 12, fontSize: 12.5, lineHeight: 1.4, color: 'var(--ink)' }}>
++            <span style={{ marginTop: 1, flexShrink: 0, display: 'flex' }}><Icon name="alert-triangle" size={15} /></span>
++            <span>{t('staffApp.booking.awaitingPaymentNote')}</span>
++          </div>
++        )}
++
+         {/* Platform booking note — cancel/reschedule happen on the source platform (mirror panel) */}
+         {isPlatformBooking && (
+           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '10px 12px', marginBottom: 10, background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 14, fontSize: 12.5, fontWeight: 600, color: 'var(--muted)', lineHeight: 1.4 }}>
+diff --git a/src/staff/sheets/CheckoutSheet.tsx b/src/staff/sheets/CheckoutSheet.tsx
+index d9668dc0..84824d53 100644
+--- a/src/staff/sheets/CheckoutSheet.tsx
++++ b/src/staff/sheets/CheckoutSheet.tsx
+@@ -5,7 +5,7 @@ import type { IconName } from '../components/Icon'
+ import { useToast } from '../components/Toast'
+ import SaveOverlay from '../components/SaveOverlay'
+ import type { SaveOverlayState } from '../components/SaveOverlay'
+-import { checkoutBooking, setActiveTenant, getClientLoyaltyPoints } from '../../firestoreActions'
++import { checkoutBooking, setActiveTenant, getClientLoyaltyPoints, BookingLifecycleTransitionError } from '../../firestoreActions'
+ import { pp } from '../../utils/bookingUtils'
+ import { computeCheckoutSheetTotals } from '../lib/checkoutSheetPayload'
+ import { importedPrepaidTillBlock, importedPrepaidRefusal } from '../../utils/importedPrepaidTill'
+@@ -282,7 +282,13 @@ export default function CheckoutSheet({ booking, tenantId, addons, barbers = [],
+       setOverlay(null)
+       // The writer's refusal is not a transient failure: "try again" would invite
+       // a retry, or a second attempt at taking the money. Say what it is instead.
+-      toast(importedPrepaidRefusal(err) ? t('staffApp.checkout.importedPrepaid.title') : t('staffApp.checkout.failed'))
++      // A payment hold is refused by the writer on the CURRENT record (the sheet may be stale):
++      // say so instead of inviting a retry.
++      toast(
++        importedPrepaidRefusal(err) ? t('staffApp.checkout.importedPrepaid.title')
++          : (err instanceof BookingLifecycleTransitionError && err.reason === 'awaiting_payment') ? t('staffApp.booking.staleAwaitingPayment')
++          : t('staffApp.checkout.failed'),
++      )
+       setLoading(false)
+       return
+     }
