@@ -17,6 +17,9 @@
 
 ---
 
+## 0-B2. BOOKING-EXTRAS-LEGACY-PREPAID release evidence — 2026-12-01/02
+Function candidate (live lineage `da292050` + 3 files): unit 2905 / 2860 pass / 0 fail / 45 skipped (exit 0); emulator `onlinePrepaymentEdit`+checkout executor+clientLinkEdit 135 / 135 (exit 0, incl. 13 LEGACY rows). Admin candidate targeted 159 / 159; Staff candidate targeted 58 / 58. Full Admin vitest 55 failed (base/environment files named in the HANDOFF), full Staff vitest 22 failed (same class). Full 2 h emulator gate not re-run.
+
 ## 0-C. Suite baselines — measured 2026-09-09
 
 | Suite | Command | Result | Notes |

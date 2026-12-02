@@ -89,6 +89,8 @@ is not reflected below. **Nothing in this register was deployed and nothing wrot
 
 ---
 
+> **2026-12-02 — BOOKING-EXTRAS-LEGACY-PREPAID: LIVE + MAIN** (function `-00007-hes`, Admin `ff0a67c9`, Staff `d87b105f`; main `4459ecee`). Open: owner Save/Checkout on the reported booking; DEPOSIT legacy rows stay refused; form client-link change only on the whole-form path.
+
 ## 2. Current production summary
 
 Every identity here was read from production read-only. **Base snapshot 2026-08-12; the rows marked

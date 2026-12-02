@@ -104,6 +104,9 @@
 ---
 
 
+## 2026-12-02 — BOOKING-EXTRAS-LEGACY-PREPAID (`R-2026-12-02-A/B/C`) — LIVE + main `4459ecee`
+`salownPatchBookingDetails` `-00007-hes` (was `-00006-waj`), `hosting:salown` `ff0a67c96b6ac697` (was `6bc9362c642bc27f`), `hosting:salown-staff` `d87b105f55534fd3` (was `a446a22f5465163d`). `salownCheckoutBooking` not deployed. Main twin pushed `[skip ci]` (main auto-deploys hosting, so every commit carried the marker). Owner Save/Checkout of the reported booking: PENDING. Details: RELEASE_LEDGER `R-2026-12-02-A/B/C`.
+
 ## 2026-10-08 — S8-TENANT-PROTECTED-FIELDS Firestore rules (`R-2026-10-08-C`)
 
 | Unit | Source | Live identity | Rollback |
