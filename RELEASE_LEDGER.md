@@ -1,5 +1,9 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-02-E — Hosting: `salown` (ADMIN-RECEIPT-SNAPSHOT: receipt view prints the persisted receipt's service line) · **DEPLOYED_VERIFIED (served bytes 101/101); owner receipt re-check PENDING**
+
+- **Release:** `salown` `b85d3d3d88bbbfad` -> **`d2c10523e2e3f2d4`**. Pin `release/booking-extras-admin-receipt-on-b85d3d3d` `7465d40d`. Display-only fix: folded online price no longer prints its add-on twice (£60+£12=£72 for £48+£12). Other sites/functions unchanged. Rollback `b85d3d3d88bbbfad`. Deploy needed a local rate-limiting proxy for the upload host after three plain attempts timed out (nothing released by them). Main twin pushed `[skip ci]`.
+
 ## R-2026-12-02-D — Hosting: `salown` (ADMIN-PANEL-SAVED-LINES: after saving extras/products the panel is clean again, Checkout returns) · **DEPLOYED_VERIFIED (served bytes 101/101); owner re-check PENDING**
 
 - **Release:** `salown` `ff0a67c96b6ac697` -> **`b85d3d3d88bbbfad`**. Pin `release/booking-extras-admin-fix-on-ff0a67c9` `a0a5017b` (on `7c9f03b5`). Pre-existing bug: the inline-edit baseline did not depend on the saved extras/products lines, so a successful save left the panel dirty (Save/Discard, no Checkout) until reload. Test fails without the fix. Other sites/functions unchanged. Rollback `ff0a67c96b6ac697`. Main twin pushed `[skip ci]`.
