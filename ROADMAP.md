@@ -89,7 +89,7 @@ is not reflected below. **Nothing in this register was deployed and nothing wrot
 
 ---
 
-> **2026-12-03 — CHECKOUT-STALE-GUARD-P0: ADMIN LIVE (`R-2026-12-03-A`), MAIN TWIN PENDING** (`hosting:salown` `bf0baf2b06fc442e`, was `d2c10523e2e3f2d4`; source `release/checkout-stale-guard-on-live-7465d40d` `041ed742`). Artifact verified (served 102/102 SHA-256 == build); **production checkout behaviour NOT yet observed** (no synthetic production checkout was made). Open: main integration of the twin (claim `alish/checkout-stale-guard-release` stays open for it); observe a real stale-screen refusal / edit correction; DOM test needs main's `jsdom`/`@testing-library` devDependencies (absent on the live lock).
+> **2026-12-03 — CHECKOUT-STALE-GUARD-P0: ADMIN LIVE (`R-2026-12-03-A`) + MAIN TWIN `c5e15f2c` (claim closed `22424e39`)** (`hosting:salown` `bf0baf2b06fc442e`, was `d2c10523e2e3f2d4`; source `release/checkout-stale-guard-on-live-7465d40d` `041ed742`). Artifact verified (served 102/102 SHA-256 == build); **production checkout behaviour NOT yet observed** (no synthetic production checkout was made). Open: observe a real stale-screen refusal / edit correction; DOM test needs main's `jsdom`/`@testing-library` devDependencies (absent on the live lock).
 
 > **2026-12-02 — BOOKING-EXTRAS-LEGACY-PREPAID: LIVE + MAIN** (function `-00007-hes`, Admin `ff0a67c9`, Staff `d87b105f`; main `4459ecee`). Open: owner Save/Checkout on the reported booking; DEPOSIT legacy rows stay refused; form client-link change only on the whole-form path.
 

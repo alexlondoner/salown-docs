@@ -8,7 +8,7 @@
 - **POST (read-only):** served from salown.com — 102/102 SHA-256 == build (HTTP 200); entry loads with `text/javascript`, contains the new stale-screen message; other 9 sites' versions unchanged; landing/public pages (/, /campaigns.html, /chat-widget.js, /analytics.js, /apps.html) byte-identical to pre-release.
 - **Verification limits:** behaviour verified locally (tests + earlier browser A–E); production artifact verified; **production checkout behaviour not yet observed** (not LIVE_VERIFIED behaviour).
 - **Deploy note:** `--only hosting:salown` also ran the `salown-staff` predeploy (`build:staff`) in the disposable archive workspace; `salown-staff` stayed `d87b105f55534fd3` (REL-1 debt, known).
-- **Rollback target:** `d2c10523e2e3f2d4` (never executed). **Main twin:** pending. **Exclusions:** Staff, functions, rules, indexes, Whitecross sites, all production data.
+- **Rollback target:** `d2c10523e2e3f2d4` (never executed). **Main twin:** `c5e15f2c` (2026-12-03, `[skip ci]`, fast-forward; byte-identical blobs to `041ed742`; no build/deploy), claim closed in `22424e39`. **Exclusions:** Staff, functions, rules, indexes, Whitecross sites, all production data.
 
 ## R-2026-12-02-E — Hosting: `salown` (ADMIN-RECEIPT-SNAPSHOT: receipt view prints the persisted receipt's service line) · **DEPLOYED_VERIFIED (served bytes 101/101); owner receipt re-check PENDING**
 

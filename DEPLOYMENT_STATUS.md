@@ -104,8 +104,8 @@
 ---
 
 
-## 2026-12-03 — CHECKOUT-STALE-GUARD-P0 (`R-2026-12-03-A`) — Admin LIVE, main twin PENDING
-`hosting:salown` `bf0baf2b06fc442e` (was `d2c10523e2e3f2d4`), source `release/checkout-stale-guard-on-live-7465d40d` `041ed742`. Served 102/102 == build. Not on `origin/main` yet (twin pending); when integrated it must be `[skip ci]`. Production checkout behaviour not yet observed.
+## 2026-12-03 — CHECKOUT-STALE-GUARD-P0 (`R-2026-12-03-A`) — Admin LIVE, main twin `c5e15f2c`
+`hosting:salown` `bf0baf2b06fc442e` (was `d2c10523e2e3f2d4`), source `release/checkout-stale-guard-on-live-7465d40d` `041ed742`. Served 102/102 == build. Main twin `c5e15f2c` pushed `[skip ci]` (claim closed `22424e39`); main still holds unrelated unreleased work, do not deploy from it. Production checkout behaviour not yet observed.
 
 ## 2026-12-02 — BOOKING-EXTRAS-LEGACY-PREPAID (`R-2026-12-02-A/B/C`) — LIVE + main `4459ecee`
 `salownPatchBookingDetails` `-00007-hes` (was `-00006-waj`), `hosting:salown` `ff0a67c96b6ac697` (was `6bc9362c642bc27f`), `hosting:salown-staff` `d87b105f55534fd3` (was `a446a22f5465163d`). `salownCheckoutBooking` not deployed. Main twin pushed `[skip ci]` (main auto-deploys hosting, so every commit carried the marker). Owner Save/Checkout of the reported booking: PENDING. Details: RELEASE_LEDGER `R-2026-12-02-A/B/C`.
