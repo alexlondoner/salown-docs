@@ -11,20 +11,40 @@
 
 ---
 
-## ⚠️ Superseding owner decision — self-service pricing (2026-10-03)
+## ⚠️ Superseding owner decision — Pro £49 and VAT-inclusive prices (2026-12-04)
+
+**Status: DECIDED by the owner, NOT LIVE.** The source change exists only on the unmerged branch `work/manual-paid-resume`
+(`salown-app`, commits `967555e8`, `76f60a1f`, `5a33e14e`); it is **not on `main` and not deployed**. No release has been made, so
+production, the public site and owner-facing screens are unchanged by this decision and keep the earlier prices and "Taxes may apply" until a
+separate release. Do not quote £49 as live.
+
+- **Pro standard price: £49/month** (GBP, monthly). Starter stays **£29/month**. Pro+ stays sales-assisted with no price.
+- **Catalog prices are VAT-inclusive** (gross totals).
+- **The £49 × 12 founding promotion is removed.** £49 is the standard price, so the offer would be a zero-discount record;
+  the planned `pro-founding` entry is gone from the source catalog and fixture. Any future promotion needs its own owner decision.
+- **Still NOT decided:** the VAT rate, how the tax share is computed or shown, VAT invoices/receipts, and the **paid-period lapse
+  rule** (what happens when a paid period ends). The earlier "L2 + 3 days" was only a proposal.
+- Owner-facing wording "Taxes may apply." stays until a coordinated client → server → catalog change
+  (`salown-app/ops/releases/manual-paid-resume/HANDOFF.md` §10).
+- No Stripe Product, Price or Coupon exists or was created. When Stripe Billing is built: Pro £49/month, tax-inclusive, no founding coupon.
+
+The dated section below is the **historical 2026-10-03 decision** and is kept for the record; where it conflicts with this
+section on the Pro price, the founding offer or VAT, this section wins (once released).
+
+## ⚠️ Superseding owner decision — self-service pricing (2026-10-03) — HISTORICAL for Pro price, founding offer and VAT, see the 2026-12-04 section above
 
 For **new self-service tenants** (activation → 14-day trial (owner 2026-10-11; was 30) → grace → suspended,
 [SELF_SERVICE_TRIAL_LIFECYCLE.md](SELF_SERVICE_TRIAL_LIFECYCLE.md) §14):
 
-- **Starter £29/month** and **Pro £69/month** (GBP, monthly only) are the standard, market-referenced prices.
+- **Starter £29/month** and **Pro £69/month** (GBP, monthly only) are the standard, market-referenced prices. *(2026-10-03; Pro changed to £49 on 2026-12-04, not yet live.)*
 - **Pro+** is sales-assisted and shows **no price** anywhere (public or in-account): "Talk to us / Contact us".
   Internal pricing hypothesis only (never shown, not in code): a floor around £149/month, to be validated on real
   customers' premium website / domain / SEO / support cost (owner 2026-10-03).
 - **Free is not offered** to new self-service customers. `free` stays as a legacy/internal plan key; existing
   Free tenants are **not** migrated.
 - The trial runs on the **Pro** feature set. An unpaid trial goes grace → suspended; it is **never** downgraded to Free.
-- Pro founding offer: **£49/month for 12 months** (Stripe coupon, Phase F); the catalog price stays £69.
-- VAT treatment is unconfirmed: the only tax copy is **"Taxes may apply"**.
+- Pro founding offer: **£49/month for 12 months** (Stripe coupon, Phase F); the catalog price stays £69. *(2026-10-03; removed 2026-12-04: £49 became the standard price.)*
+- VAT treatment is unconfirmed: the only tax copy is **"Taxes may apply"**. *(2026-10-03; prices decided VAT-inclusive on 2026-12-04, rate and tax share still open; the live copy is unchanged.)*
 - Canonical catalog: `salown-app/test/fixtures/planCatalog.json` (+ `functions/src/onboarding/planCatalog.ts`);
   the UI renders prices from the server billing snapshot, never from a literal. No Stripe Product/Price/Coupon yet.
 
@@ -75,7 +95,7 @@ the self-service path.
 
 | | **Free** | **Starter** | **Pro** | **Pro+** |
 |---|---|---|---|---|
-| Price | £0 | £29/mo | £69/mo | **Let's talk** (custom) |
+| Price | £0 | £29/mo | £69/mo *(earlier documented price; **£49/mo decided 2026-12-04, not yet released**)*, all VAT-inclusive once released | **Let's talk** (custom) |
 | Stylists | 1 | 2 | ∞ | ∞ |
 | Bookings / mo | 50 | ∞ | ∞ | ∞ |
 | Online booking page + calendar sync + Staff App (PWA) | ✓ | ✓ | ✓ | ✓ |
@@ -118,7 +138,7 @@ Settings ▸ Plan
 │  Current plan:  Free · trial 42 days left      │  ← plan + status + trialEndsAt
 │  This month 38/50 bookings ──────────░░░       │  ← existing usage bar (Settings.tsx:954) moved here
 ├───────────────────────────────────────────────┤
-│  Free      Starter £29    Pro £69    Pro+       │  ← 4 tier cards, current = "Current" badged
+│  Free      Starter £29    Pro £69*   Pro+       │  ← 4 tier cards, current = "Current" badged (*Pro: £49 decided 2026-12-04, not yet released)
 │  [current] [Upgrade →]   [Upgrade →] [Talk →]   │
 │            comparison table (the matrix above)
 └───────────────────────────────────────────────┘
@@ -200,7 +220,7 @@ Frontend Settings "Plan" tab (~half a day) + 2 callables (~half a day) + super-a
 > a monthly subscription. Different Stripe product, different webhook, possibly a different key. Don't confuse.
 
 **Target flow (what Anthropic does):**
-1. Settings ▸ Plan ▸ "Upgrade to Pro" → **Stripe Checkout (subscription mode)** — Price ID: Pro £69/mo.
+1. Settings ▸ Plan ▸ "Upgrade to Pro" → **Stripe Checkout (subscription mode)** — Price ID: Pro £69/mo *(vision text from 2026-07-18; the decided Pro price is £49/mo tax-inclusive, no Stripe Price exists yet)*.
 2. Card is charged → `checkout.session.completed` webhook → tenant `plan:'pro'`, `status:'active'`,
    `stripeCustomerId` + `stripeSubscriptionId` written → **flag flips instantly**, no "pending review".
 3. Monthly invoice automatic; `invoice.paid` → continue, `invoice.payment_failed` → dunning (below).
@@ -266,7 +286,7 @@ page is added; the matrix is derived from §3. Self-signup is preserved (memory 
 
 ## Open questions (awaiting owner decision)
 
-1. **Are prices final?** Starter £29 / Pro £69 in planLimits; will there be a yearly discount? Pro+ base price range?
+1. **Are prices final?** ~~Starter £29 / Pro £69~~ **DECIDED 2026-12-04: Starter £29, Pro £49, both VAT-inclusive (not yet released)**; still open: VAT rate and tax share, VAT invoices, a yearly/multi-month discount, the paid-period lapse rule, Pro+ base price range.
 2. **Phase 1 approve → email template:** onboarding-like, or plain?
 3. **Trial policy:** ~~is 90 days right~~ **DECIDED 2026-10-11: 14 tenant-local calendar days**; still open: at end does it drop to Free, or is payment mandatory?
 4. **Fix the Pro+ premium site scope:** which SEO work is "included", which is extra?
