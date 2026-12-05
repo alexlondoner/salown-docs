@@ -104,6 +104,9 @@
 ---
 
 
+## 2026-12-05 — MANUAL-PAID-RESUME client slice (`R-2026-12-04-A`) — Admin LIVE, main twin `29692e54`
+`hosting:salown` `0a8a6865e65986f7` (was `bf0baf2b06fc442e`), source `release/pricingnote-client-on-live-041ed742` `08baa833`. Main twin `29692e54` pushed `[skip ci]` (fast-forward; claims lent `7d24b638`, handed back `e55773da`); live version re-read after the push = `0a8a6865e65986f7`, no redeploy. Billing page not observed on a real owner account. Manual-paid functions, server `pricingNote` and the £49 catalog are NOT live; main still holds other unreleased work, do not deploy from it.
+
 ## 2026-12-03 — CHECKOUT-STALE-GUARD-P0 (`R-2026-12-03-A`) — Admin LIVE, main twin `c5e15f2c`
 `hosting:salown` `bf0baf2b06fc442e` (was `d2c10523e2e3f2d4`), source `release/checkout-stale-guard-on-live-7465d40d` `041ed742`. Served 102/102 == build. Main twin `c5e15f2c` pushed `[skip ci]` (claim closed `22424e39`); main still holds unrelated unreleased work, do not deploy from it. Production checkout behaviour not yet observed.
 
