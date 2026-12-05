@@ -104,8 +104,11 @@
 ---
 
 
+## 2026-12-05 — PRICINGNOTE-SERVER (`R-2026-12-05-A`) — `salownGetBillingSnapshot` LIVE, owner-verified by statement
+`functions:salown:salownGetBillingSnapshot` (europe-west2) `salowngetbillingsnapshot-00002-tis` (created 2026-12-05T00:55:28Z, 100 % traffic; was `salowngetbillingsnapshot-00001-cit`), source `release/pricingnote-server-on-live-49f2d30b` **`7371f0f7`** = live source lineage `49f2d30b` + exactly `functions/src/onboarding/planCatalog.ts` and `billingSnapshot.ts`. Live behaviour: Pro standard £49, VAT-inclusive catalog basis (`priceBasis: vat_inclusive`), snapshot `pricingNote: vat_included`; no VAT rate, net/tax amount, invoice or period-end policy exists. Only this function was deployed; the other 132 salown functions, Hosting, Staff, Stripe, rules and data are unchanged. **Rollback target:** `salowngetbillingsnapshot-00001-cit` (not executed). **OWNER_VERIFIED by owner statement:** the owner reported on 2026-12-05 that their Billing screen shows "Pro £49" and "VAT included."; no independent session or authenticated callable test was made. **Lineage:** the live function source (`49f2d30b` + two files) is NOT `main`, and `main` does not carry this change; `main` != live for this function, so never deploy it from `main`. Records: `RELEASE_LEDGER.md` `R-2026-12-05-A`, `SYNC.md` (`911855ba`), `ops/releases/pricingnote-server/RELEASE.md` on `work/pricingnote-server` (`437b6538`).
+
 ## 2026-12-05 — MANUAL-PAID-RESUME client slice (`R-2026-12-04-A`) — Admin LIVE, main twin `29692e54`
-`hosting:salown` `0a8a6865e65986f7` (was `bf0baf2b06fc442e`), source `release/pricingnote-client-on-live-041ed742` `08baa833`. Main twin `29692e54` pushed `[skip ci]` (fast-forward; claims lent `7d24b638`, handed back `e55773da`); live version re-read after the push = `0a8a6865e65986f7`, no redeploy. Billing page not observed on a real owner account. Manual-paid functions, server `pricingNote` and the £49 catalog are NOT live; main still holds other unreleased work, do not deploy from it.
+`hosting:salown` `0a8a6865e65986f7` (was `bf0baf2b06fc442e`), source `release/pricingnote-client-on-live-041ed742` `08baa833`. Main twin `29692e54` pushed `[skip ci]` (fast-forward; claims lent `7d24b638`, handed back `e55773da`); live version re-read after the push = `0a8a6865e65986f7`, no redeploy. At the time of this client release the billing page had not been observed; the server `pricingNote` and £49 catalog went live later the same day, see the PRICINGNOTE-SERVER section above (`R-2026-12-05-A`). Manual-paid functions (`manualPaidActivation`/`manualPaidRenewal`) are still NOT live; main still holds other unreleased work, do not deploy from it.
 
 ## 2026-12-03 — CHECKOUT-STALE-GUARD-P0 (`R-2026-12-03-A`) — Admin LIVE, main twin `c5e15f2c`
 `hosting:salown` `bf0baf2b06fc442e` (was `d2c10523e2e3f2d4`), source `release/checkout-stale-guard-on-live-7465d40d` `041ed742`. Served 102/102 == build. Main twin `c5e15f2c` pushed `[skip ci]` (claim closed `22424e39`); main still holds unrelated unreleased work, do not deploy from it. Production checkout behaviour not yet observed.
@@ -128,6 +131,7 @@
 |---|---|---|---|
 | `functions:salown` → `salownGetBillingSnapshot` (europe-west2, NEW) | salown-app candidate **`49f2d30b`** (live lineage `e02a2226` + 5 onboarding modules + 1 export; main `60535d24`) | `salowngetbillingsnapshot-00001-cit`, 100 %, default runtime SA, no custom env | delete the function (new) |
 
+- *Historical record (state on 2026-10-04); the function was later updated, see `R-2026-12-05-A` above (live `-00002-tis`).*
 - DEPLOYED_VERIFIED: zip == workspace, other 92 salown functions unchanged, rules/hosting/IAM/bucket unchanged, anonymous probe 401 UNAUTHENTICATED with no side effect. Export functions, Phase 1/D/D2, rules: still NOT deployed. The Admin/Staff UI that calls it is not released.
 
 ## 2026-10-01 — LEGACY-ICAL-ARDA-RETIRE (`R-2026-10-01-G`)
