@@ -1,5 +1,12 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-07-C — Hosting: `salown` (TIP-ADVANCE-TILL: partner cash advance subtracts card tips paid from the till) · **DEPLOYED_VERIFIED (served bytes 102/102); NOT OWNER_VERIFIED**
+
+- **Release:** `7fcc99ad9c6390ed` -> **`926677ec7d612b89`**, 2026-12-07, one `firebase deploy --only hosting:salown --project havuz-44f70`, exit 0. Source `560ff1b9` (`release/tip-advance-admin-on-live-906e61b2`) = live source `906e61b2` + 1 commit (`Finance.tsx`, test).
+- **Behaviour:** the advance pool = cash revenue - cash expenses - cash wages to others - card tips paid from the till; new row shown only when non-zero. Bank Balance, revenue, P&L unaffected. Past months with till-counted tips show a lower pool.
+- **Checks:** rebuild of `906e61b2` matched served 102/102 before release; on the `main` base 34 test files / 1391 tests passed; new test fails with the old formula.
+- **Rollback target:** `7fcc99ad9c6390ed` (not executed). **Main twin:** `03d75462` (`[skip ci]`).
+
 ## R-2026-12-07-B — Hosting: `salown-staff` (TIP-BANK-SENT: bank-sent card tips shown as sent, not owed) · **DEPLOYED_VERIFIED (served bytes 25/25); NOT OWNER_VERIFIED**
 
 - **Release:** `d87b105f55534fd3` -> **`9acb6553bca3477e`**, 2026-12-07, one `firebase deploy --only hosting:salown-staff --project havuz-44f70`, exit 0. Source `2a2758d2` (`release/tip-bank-sent-staff-on-live-44714a72`) = live source `44714a72` + `tipSettlement` helper (+test) and `SalesView.tsx`.
