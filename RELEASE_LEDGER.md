@@ -1,5 +1,18 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-07-B — Hosting: `salown-staff` (TIP-BANK-SENT: bank-sent card tips shown as sent, not owed) · **DEPLOYED_VERIFIED (served bytes 25/25); NOT OWNER_VERIFIED**
+
+- **Release:** `d87b105f55534fd3` -> **`9acb6553bca3477e`**, 2026-12-07, one `firebase deploy --only hosting:salown-staff --project havuz-44f70`, exit 0. Source `2a2758d2` (`release/tip-bank-sent-staff-on-live-44714a72`) = live source `44714a72` + `tipSettlement` helper (+test) and `SalesView.tsx`.
+- **Checks:** rebuild of `44714a72` matched served 25/25 before release; `SalesView.tsx` blob identical to the tested one; no dedicated render test for the new "sent by bank" text.
+- **Rollback target:** `d87b105f55534fd3` (not executed).
+
+## R-2026-12-07-A — Hosting: `salown` (TIP-BANK-SENT: card tips "cash taken from till" / "sent via bank"; Cash in Hand rule) · **DEPLOYED_VERIFIED (served bytes 102/102); NOT OWNER_VERIFIED**
+
+- **Release:** `0a8a6865e65986f7` -> **`7fcc99ad9c6390ed`**, 2026-12-07, one `firebase deploy --only hosting:salown --project havuz-44f70`, exit 0. Source `906e61b2` (`release/tip-bank-sent-admin-on-live-08baa833`) = live source `08baa833` + 2 commits (helper, `Finance.tsx`, tests).
+- **Behaviour:** sales dated 2026-12-07 onward lower Cash in Hand only when marked taken from till; earlier unmarked card tips are still deducted; bank-sent never. Bank Balance, revenue, P&L unaffected.
+- **Checks:** rebuild of `08baa833` matched served 102/102 before release; candidate differed only in app chunks and two app HTML files; on the `main` base 32 test files / 1323 tests passed (`Finance.tsx` blob identical to released).
+- **Rollback target:** `0a8a6865e65986f7` (not executed). **Main twin:** `0b16bcb0`, `d17b1252`, `c6a11f35` (`[skip ci]`).
+
 ## R-2026-12-05-A — Functions: `salownGetBillingSnapshot` (PRICINGNOTE-SERVER: Pro standard £49, VAT-inclusive catalog basis, `pricingNote: vat_included`) · 1 unit (`functions:salown`, europe-west2) · **DEPLOYED_VERIFIED; OWNER_VERIFIED by owner statement (2026-12-05)**
 
 - **Release:** `salowngetbillingsnapshot-00001-cit` -> **`salowngetbillingsnapshot-00002-tis`** (created 2026-12-05T00:55:28Z, function updateTime 00:55:43Z, ACTIVE, 100 % traffic, image `sha256:d7e9e9e8638b8dfdd96c32045b0069a00b89ef7709148610314b85f98811eb71`). One owner-approved targeted deploy (`firebase deploy --only functions:salown:salownGetBillingSnapshot` through the release wrapper `ops/releases/pricingnote-server/deploy.sh`, exit 0). Source commit **`7371f0f7`** (`release/pricingnote-server-on-live-49f2d30b`: live source lineage `49f2d30b` + exactly two files, `functions/src/onboarding/planCatalog.ts` and `billingSnapshot.ts`; behaviour = Pro standard £49 / `amountMinor` 4900, `priceBasis: vat_inclusive`, `pricingNote: vat_included`, pro-founding promotion retired; no VAT rate, net/tax amount, invoice or period-end policy). Candidate `cd44bd70`; release record/kit on `work/pricingnote-server`. Not merged to `main` (main != live).
