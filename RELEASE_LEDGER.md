@@ -1,5 +1,13 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-07-F — Hosting: `salown` (FIN-RATE-LABEL-NAMED: name-matched wage rows show the dated rate) · **DEPLOYED_VERIFIED (served bytes 102/102; live label observed); NOT OWNER_VERIFIED**
+
+- **Approval:** owner, 2026-12-07 (fix and release).
+- **Release:** `4ffe936092d9e528` -> **`92603adac61c1bed`**, 2026-12-07T21:59:37Z, one `firebase deploy --only hosting:salown --project havuz-44f70`, exit 0. Source `ab911d6a` (`release/fin-rate-label-admin-on-live-ea282028`) = live source `ea282028` + 1 commit.
+- **Behaviour:** display only. A row without `barberId` that accrues shows the `staffComp` rate in force, not the stored `partnerConfig.wage`; non-whole amounts to the penny.
+- **Checks:** finance tests on the `main` base 1350/1350, on the live base 1300/1300 (DOM test files not runnable there); live: Staff Wages shows the dated rate, per-person totals and monthly P&L unchanged.
+- **Rollback target:** `4ffe936092d9e528` (not executed). **Main twin:** `643096d2` (`[skip ci]`).
+
 ## R-2026-12-07-E — Functions: `salownFinanceStaffWriteOff` (FIN-WEEK-DIVISOR: server staff ledger divides a weekly wage by the dated rota contract) · **DEPLOYED_VERIFIED (revision/config read); no invocation, NOT OWNER_VERIFIED**
 
 - **Release:** `-00002-lok` -> **`-00003-yus`** (100 % traffic), 2026-12-07, `./scripts/deploy-functions.sh salownFinanceStaffWriteOff`, firebase-tools 15.26.0, exit 0. Source `2a558cde` (`release/fin-week-divisor-fn-on-live-fbb50ce2`) = live source `fbb50ce2` + 1 commit.
