@@ -1,5 +1,20 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-07-E — Functions: `salownFinanceStaffWriteOff` (FIN-WEEK-DIVISOR: server staff ledger divides a weekly wage by the dated rota contract) · **DEPLOYED_VERIFIED (revision/config read); no invocation, NOT OWNER_VERIFIED**
+
+- **Release:** `-00002-lok` -> **`-00003-yus`** (100 % traffic), 2026-12-07, `./scripts/deploy-functions.sh salownFinanceStaffWriteOff`, firebase-tools 15.26.0, exit 0. Source `2a558cde` (`release/fin-week-divisor-fn-on-live-fbb50ce2`) = live source `fbb50ce2` + 1 commit.
+- **Checks:** functions `npm test` 2223 tests, 0 fail, 41 skipped; finance 164, 0 fail, 2 skipped; write-off emulator 20/20 (isolated port); compiled output differs only in `finance/staffLedgerCore.js`; namespace guard passed. The deployed source archive was not downloaded and compared.
+- **Config difference:** function `maxInstanceCount` 20 -> unset and the new revision has no revision-level limit; service-level `maxScale: 20` is still set. Cause: `maxInstances` is not declared in this lineage (`48e94b12` was never deployed and was not included). Declare it before the next deploy.
+- **Rollback target:** `-00002-lok` (not executed).
+
+## R-2026-12-07-D — Hosting: `salown` (FIN-WEEK-DIVISOR: weekly wage divided by the rota contract in force on the date) · **DEPLOYED_VERIFIED (served bytes 102/102; live Finance totals unchanged); NOT OWNER_VERIFIED**
+
+- **Approval:** owner, 2026-12-07 (release if there is no conflict with other sessions).
+- **Release:** `926677ec7d612b89` -> **`4ffe936092d9e528`**, 2026-12-07T20:41:14Z, one `firebase deploy --only hosting:salown --project havuz-44f70`, exit 0. Source `ea282028` (`release/fin-week-divisor-admin-on-live-560ff1b9`) = live source `560ff1b9` + 1 commit.
+- **Behaviour:** divisor = day count of the latest rota contract (open, or 7+ days) on or before the date; dates before rota history fall back to the current working days. A permanent 7-day pattern adds no pay; extra days need one-day changes.
+- **Checks:** rebuild of `560ff1b9` matched served 102/102 before release; finance tests on the live base 1336/1336, two DOM test files could not run there (`jsdom` absent from that lineage; they passed on the `main` base, 1441/1441); type errors identical to the live base (115); whitecross Finance all-time wages, per-person totals and monthly P&L identical before and after. Other tenants not checked.
+- **Rollback target:** `926677ec7d612b89` (not executed). **Main twin:** `36aa09dd` (`[skip ci]`).
+
 ## R-2026-12-07-C — Hosting: `salown` (TIP-ADVANCE-TILL: partner cash advance subtracts card tips paid from the till) · **DEPLOYED_VERIFIED (served bytes 102/102); NOT OWNER_VERIFIED**
 
 - **Release:** `7fcc99ad9c6390ed` -> **`926677ec7d612b89`**, 2026-12-07, one `firebase deploy --only hosting:salown --project havuz-44f70`, exit 0. Source `560ff1b9` (`release/tip-advance-admin-on-live-906e61b2`) = live source `906e61b2` + 1 commit (`Finance.tsx`, test).
