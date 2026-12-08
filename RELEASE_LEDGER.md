@@ -1,5 +1,13 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-08-A — Functions: `salownFinanceStaffWriteOff` (FIN-WRITEOFF-MAXINSTANCES: declare max instances 20) · **DEPLOYED_VERIFIED (revision/config read; unauthenticated probe); no authenticated invocation, NOT OWNER_VERIFIED**
+
+- **Approval:** owner, 2026-12-08 (this one target).
+- **Release:** `-00003-yus` -> **`-00004-yad`** (100 % traffic), 2026-12-08T12:17:47Z, `./scripts/deploy-functions.sh salownFinanceStaffWriteOff`, firebase-tools 15.15.0, Node v24.14.1 locally, exit 0. Source `5a4b6686` (`release/fin-writeoff-maxinstances-on-live-2a558cde`) = live source `2a558cde` + cherry-pick of `48e94b12`.
+- **Config difference:** `maxInstanceCount` unset -> 20; revision `autoscaling.knative.dev/maxScale` absent -> `20`; service `maxScale: 20` unchanged. Concurrency, timeout, service account, resources, env names, startup boost and invoker policy as before.
+- **Checks:** finance tests 164, 0 fail, 2 skipped; compiled output differs only in `finance/staffWriteOff.js`; namespace guard passed; 166 functions before and after (28 in us-central1), only this one has a new update time; unauthenticated POST 401 `UNAUTHENTICATED` before and after, preflight 204; no error log on the new revision at the time of the check. The deployed source archive was not downloaded and compared.
+- **Rollback target:** `-00003-yus` (not executed). **Main:** already declares the limit; no new twin.
+
 ## R-2026-12-07-F — Hosting: `salown` (FIN-RATE-LABEL-NAMED: name-matched wage rows show the dated rate) · **DEPLOYED_VERIFIED (served bytes 102/102; live label observed); NOT OWNER_VERIFIED**
 
 - **Approval:** owner, 2026-12-07 (fix and release).
