@@ -1,5 +1,14 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-09-A — Hosting: `salown` (CHECKOUT-CLIENT-CONTACT: Checkout "Assign client → + New" goes through the shared client writer; phone or e-mail required) · **DEPLOYED_VERIFIED (served bytes 102/102); no live data test, NOT OWNER_VERIFIED**
+
+- **Approval:** owner, 2026-12-09 (this one target, candidate `8ba53e63` only).
+- **Release:** `92603adac61c1bed` -> **`2164361e9bea1f4d`**, release `1796856840822000`, 2026-12-09T22:54:00Z, one `firebase deploy --only hosting:salown --project havuz-44f70`, exit 0. Source `8ba53e63` (`release/checkout-contact-on-live-ab911d6a`) = live source `ab911d6a` + `CheckoutPanel.tsx` and `CheckoutPanel.assignClient.dom.test.tsx` only.
+- **Checks:** candidate built twice identically; baseline rebuild matched the prior release 102/102; live-lineage `clientWriter` tests 18/18; focused DOM and client-writer tests on the main base 43/43 (the DOM suite was not rerun on the live lockfile, which lacks jsdom). After release: served files 102/102 equal the candidate manifest; `salown-staff` stayed `9acb6553bca3477e`. Functions, rules and billing untouched. Real client creation was not exercised on live.
+- **Rollback target:** `92603adac61c1bed` (not executed).
+- **Main twin: PENDING.** Main's `CheckoutPanel.tsx` still differs from the candidate; source branch `work/checkout-client-contact-20261209` (`9f83a332`) is not in main. Claim released 2026-12-09 (main `470edd92`).
+- **Other gaps, unchanged (report only):** live Admin vs main differ across 38 non-Staff `src` files (about 28 tests); Staff source `2a2758d2` vs main differs in 23 `src/staff` files (13 non-test); Functions differ in about 360 files and `firestore.rules` differs; billing is not released.
+
 ## R-2026-12-08-A — Functions: `salownFinanceStaffWriteOff` (FIN-WRITEOFF-MAXINSTANCES: declare max instances 20) · **DEPLOYED_VERIFIED (revision/config read; unauthenticated probe); no authenticated invocation, NOT OWNER_VERIFIED**
 
 - **Approval:** owner, 2026-12-08 (this one target).
