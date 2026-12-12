@@ -1,5 +1,13 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-12-B — Hosting: `salown` (ONLINE-BOOKING-OPEN-UI: owner "Online booking" card on Online Profile; button disabled and reason shown while the profile is not published) · **DEPLOYED_VERIFIED (served bytes 60/60, Staff version unchanged); no owner-account UI test, NOT OWNER_VERIFIED**
+
+- **Approval:** owner, 2026-12-12 (this one target, candidate `3287aa3d` only; step 5 of the approved functions -> rules -> hosting order).
+- **Release:** `2164361e9bea1f4d` -> **`ce43b22e6e700b17`**, release `1797092546491000`, 2026-12-12T16:22Z, one `firebase deploy --only hosting:salown --project havuz-44f70`, exit 0, from worktree `release/online-booking-open-on-live-8ba53e63` @ `3287aa3d` (live source `8ba53e63`).
+- **Checks:** pre-deploy live version was still `2164361e9bea1f4d`; no other Admin deploy; `public-free-copy` (`1d3739fa`) NOT released; clean build == stored manifest 60/60 (`cand-v2-public-bundle-1.sha256`, built twice identically earlier); served `salown.web.app/public-bundle/**` == build 60/60; OnlineProfile chunk carries `salownSetOnlineBooking` and `profile-not-published`. `salown-staff` stayed `9acb6553bca3477e`, `salown-admin` stayed `9810bc6a49130e61`. REL-1 staff-bundle drift (1 modified, 1 deleted, 1 new file) restored by explicit paths; worktree 0 changes.
+- **Rollback target:** `2164361e9bea1f4d` (not executed).
+- **Open:** Super Admin (`af31a21e`, live `9810bc6a49130e61`) not released; main twin + claim extension pending; `public-free-copy` must be rebuilt on this live source before it ships; Lukas's profile still `changes_requested` (button stays disabled until published).
+
 ## R-2026-12-12-A — Functions + Firestore rules: ONLINE-BOOKING profile-publication gate (a marked salon takes new public bookings only while `onlineBooking.state == 'open'` AND `profileStatus == 'published'`; unmarked salons unchanged) · **DEPLOYED_VERIFIED in four steps (archives/ruleset read back == candidate); live behaviour NOT exercised (no open+unpublished salon exists); NOT OWNER_VERIFIED**
 
 - **Approval:** owner, 2026-12-11/12, four separate approvals (one target each). Order approved: functions -> rules -> hosting (deliberate deviation from "rules last"; hosting NOT released yet).
