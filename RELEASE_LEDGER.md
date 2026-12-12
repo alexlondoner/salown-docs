@@ -1,5 +1,13 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-12-C — Hosting: `salown-admin` (ONLINE-BOOKING-OPEN-UI Super Admin hint: an open marker with a non-published profile shows "Online booking is on, but blocked while the profile is not published") · **DEPLOYED_VERIFIED (served bytes 5/5, other sites unchanged); NOT OWNER_VERIFIED**
+
+- **Approval:** owner, 2026-12-12 (this one target, candidate `af31a21e` only; step 6 of the approved order).
+- **Release:** `9810bc6a49130e61` -> **`7d39a9ceeb41d424`**, release `1797093331247000`, 2026-12-12T16:35Z, one `firebase deploy --only hosting:salown-admin --project havuz-44f70`, exit 0, from worktree `release/booking-closed-hint-on-live-3c15b04e` @ `af31a21e` (live source `3c15b04e`).
+- **Checks:** pre-deploy live versions `salown` ce43b22e6e700b17 / `salown-staff` 9acb6553bca3477e / `salown-admin` 9810bc6a49130e61; clean build == stored manifest 5/5 (`sa-cand-v2-dist-1.sha256`); served `salown-admin.web.app` == dist 5/5; `salown` and `salown-staff` unchanged after. `ops/releaseGuard.mjs` refused the bare tree (`LIVE.json` for `salownSuperAdminTenantStatus` is absent in the live-lineage branch); satisfied the guard's own documented condition, as in the 2026-10-15 / 11-22 Super Admin releases, by placing the byte-identical `origin/main` record (`ops/releases/tenant-status-callable/LIVE.json`, R-2026-10-15-A, `-00001-ror`, callable verified ACTIVE live) into the temporary release worktree only — NOT committed, removed afterwards; guard then "no unreleased server dependency"; dist unaffected by the file.
+- **Rollback target:** `9810bc6a49130e61` (not executed).
+- **Open:** main twins (Admin `3287aa3d`, Super Admin `af31a21e`, server/rules) and claim `ONLINE-BOOKING-OPEN-UI` extension/closure; `public-free-copy` rebuild on live `3287aa3d`; Billing checkout trial-deposit gate on live `1e69cb92`; Lukas's profile still `changes_requested`.
+
 ## R-2026-12-12-B — Hosting: `salown` (ONLINE-BOOKING-OPEN-UI: owner "Online booking" card on Online Profile; button disabled and reason shown while the profile is not published) · **DEPLOYED_VERIFIED (served bytes 60/60, Staff version unchanged); no owner-account UI test, NOT OWNER_VERIFIED**
 
 - **Approval:** owner, 2026-12-12 (this one target, candidate `3287aa3d` only; step 5 of the approved functions -> rules -> hosting order).
