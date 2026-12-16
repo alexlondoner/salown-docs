@@ -1,5 +1,14 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-16-A — Hosting: `salown` (REMINDER-WINDOW-12H: the Admin booking panel offers "Send reminder email" from 12 h before the appointment instead of 2 h, measured on `startTime`) · **DEPLOYED_VERIFIED (served 102/102, button seen present and absent in the live Admin); no reminder sent by this session**
+
+- **Approval:** owner, 2026-12-17 session instruction (salOWN panel only; the billing Admin candidate explicitly excluded).
+- **Release:** `ce43b22e6e700b17` -> **`52da92ce2fb1e02a`**, 2026-12-16, one `firebase deploy --only hosting:salown --project havuz-44f70`, exit 0. Source `027d7c73` (`release/reminder-window-admin-on-live-3287aa3d`, parent = live source `3287aa3d`), 4 files.
+- **Checks:** clean build of `3287aa3d` == served 60/60; candidate differs in one chunk's content (`assets/index`: the window helper, the button condition, `startTime` on an inline move); 19 files / 371 focused tests; served `public-bundle` 60/60 == candidate manifest, tracked static 42/42 == source; `salown-staff` `9acb6553bca3477e` unchanged. Live Admin: button shown on a booking about 10 h 40 m ahead, not shown on one 6 days ahead (not clicked).
+- **Server unchanged:** `salownSendReminder` keeps its 24 h window, one reminder per booking start and the hourly cap.
+- **Rollback target:** `ce43b22e6e700b17` (not executed).
+- **Open:** main twin pending; billing Admin candidate must be rebuilt on `027d7c73`.
+
 ## R-2026-12-12-E — Functions: `provisionTenant` (MKT-TRIAL-PROVISION-LIFECYCLE: a new self-signup tenant is created as a managed trial, root `lifecycle: TRIAL_ACTIVE` and a trialing `tenantBilling` record in the same transaction; existing salons are not migrated) · **DEPLOYED_VERIFIED (revision/config read, archive == candidate, unauthenticated probe); no live signup, NOT OWNER_VERIFIED**
 
 - **Approval:** owner, 2026-12-12 (provisionTenant only, candidate `ba7c737a` only). Manifest `R-2026-12-12-E` (`approvedBy` alish, `approvedGatedHunks` ["ONB-PD"], `units` ["functions"]) kept outside the tree and scoped to this release; manifest, release and ledger ids are the same. The guard was not bypassed (`tenantAccessPolicy.ts` ships as a pure capability lookup; no enforcement wired).
