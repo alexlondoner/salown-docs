@@ -1,5 +1,20 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-17-B — Hosting: `hosting:salown` (D1 step 1: billing price screen Standard GBP 19.99 / Pro GBP 39.99, neutral total-price note, no VAT claim, purchase button inert) · **DEPLOYED_VERIFIED (served files == local build)**
+
+- **Approval:** owner, 2026-12-17: D1 (Admin price screen first, then `salownGetBillingSnapshot`); copy approved: neutral note "Prices are the total you pay each month." / TR "Fiyatlar her ay ödeyeceğiniz toplam tutardır.", removal of "VAT included / KDV dahildir", no seller/VAT wording. Payment functions, parameters, Stripe, rules, sweep and e-mail excluded.
+- **Release:** `hosting:salown` `52da92ce2fb1e02a` -> **`8621735026c73a9b`** (2026-12-17 18:04:28Z), source **`911929d2`** = live `027d7c73` + the billing Admin hunks (12 h reminder fix and Online Booking card carried unchanged), built in an isolated `git archive` workspace (`firebase deploy --only hosting:salown`).
+- **Checks:** all 60 served `public-bundle` files equal the local build; bundle carries the EN and TR neutral note and no "VAT included"; the `salown` file list equals the previous live list (admin ignores `staff-bundle/**`); `hosting:salown-staff` unchanged `9acb6553bca3477e`, the other 8 sites unchanged; 138 europe-west2 services unchanged by this step. REL-1 staff-bundle cleanup run in the workspace (0 porcelain lines). Targeted pre-release checks: Admin focused 314/314, cross-compat old/new Admin parser x snapshot builder 12/12 + 13/13, `--check-only`, ops release-guard 19/19, deploy-policy; `rules-authority` red 9/30 in worktree layouts is environmental (identical on live base `027d7c73`), clean-clone 26 pass / 4 skipped.
+- **Behaviour:** with the three billing parameters empty the offer stays closed: until step 2 salons still see the live snapshot's GBP 29/49 with the neutral note.
+- **Rollback target:** hosting version `52da92ce2fb1e02a` (never `ce43b22e6e700b17`, which predates the 12 h reminder fix). Not executed.
+
+## R-2026-12-17-C — Function: `salownGetBillingSnapshot` (D1 step 2: catalog prices 1999/3999, `pricingNote taxes_may_apply`, checkout offer closed while parameters are empty) · **DEPLOYED_VERIFIED (revision, ACTIVE; Cloud Run diff = this service only)**
+
+- **Approval:** owner, 2026-12-17 (D1 as above).
+- **Release:** `salowngetbillingsnapshot` `-00002-tis` (source gen 1796432093730083) -> **`-00003-dof`** (source gen **1797533871785460**, ~18:58Z), candidate **`d6b349bc`** on live `7371f0f7` (10 files; `index.ts` unchanged), via `./scripts/deploy-functions.sh salownGetBillingSnapshot` from an isolated archive workspace after `--check-only` passed and the live pin was re-measured. `SALOWN_BILLING_PRICE_STARTER/PRO/APP_URL` stay empty; no new secret or env.
+- **Checks:** unit 13 (12 pass, 1 skipped by design) and the real handler on Firestore+Auth emulators 9/9 before release (prices 1999/3999, no 2900/4900, checkout closed for every shape, trial behaviour unchanged, read-only and silent); Cloud Run service diff before/after: only this service changed (138 -> 138); no warning/error logs after deploy. No real call was made (it would read a salon's data).
+- **Rollback target:** redeploy the `-00002-tis` source (gen 1796432093730083) / traffic to `salowngetbillingsnapshot-00002-tis`. Not executed.
+
 ## R-2026-12-17-A — Functions: `salownSendReminder`, `salownBookingConfirmationTrigger`, `salownBookingConfirmedEmailTrigger` (FESTIVE-NOTE-EMAILS: Whitecross festive arrival note in the confirmation and reminder e-mails up to the end of 31 Dec 2026 London; reminder "in under an hour"; reminder builder refuses a start `<= now`) · **DEPLOYED_VERIFIED (revisions, 100 % traffic, served source == candidates); no real customer e-mail sent by this session**
 
 - **Approval:** owner, 2026-12-17 session instruction (these three functions only, from per-function live-lineage candidates; billing D1 and the billing Admin candidate excluded).
