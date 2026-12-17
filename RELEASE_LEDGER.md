@@ -1,5 +1,18 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-17-A — Functions: `salownSendReminder`, `salownBookingConfirmationTrigger`, `salownBookingConfirmedEmailTrigger` (FESTIVE-NOTE-EMAILS: Whitecross festive arrival note in the confirmation and reminder e-mails up to the end of 31 Dec 2026 London; reminder "in under an hour"; reminder builder refuses a start `<= now`) · **DEPLOYED_VERIFIED (revisions, 100 % traffic, served source == candidates); no real customer e-mail sent by this session**
+
+- **Approval:** owner, 2026-12-17 session instruction (these three functions only, from per-function live-lineage candidates; billing D1 and the billing Admin candidate excluded).
+- **Pre-release:** claim FESTIVE-NOTE-EMAILS taken with a narrow temporary handover of `functions/src/index.ts` from SUBSCRIPTION-BILLING-M3 (`223346f3`, claim-only, `[skip ci]`). Live revisions and source generations re-measured before deploy: unchanged (`-00016-lon` gen 1792544625866947 / `-00050-kew` gen 1795012701566167 / `-00048-cuz` gen 1795012749415612).
+- **Release:** targeted `firebase deploy --only functions:salown:<name>` (firebase-tools 15.15.0), exit 0 each.
+  - `salownSendReminder` `-00016-lon` -> `-00017-dap` -> **`-00018-wed`**, source gen 1797529281143598, candidate `a397b273` (on live source `6d08485a`). The first deploy dropped the live-only runtime `maxScale 20`; `maxInstances: 20` was declared in source and the function redeployed. Final: max 20, 256Mi, cpu 1, 60 s, concurrency 80, `BREVO_API_KEY:2`, same service account.
+  - `salownBookingConfirmationTrigger` `-00050-kew` -> **`-00051-xax`** (gen 1797528996573011) and `salownBookingConfirmedEmailTrigger` `-00048-cuz` -> **`-00049-zoz`** (gen 1797529044889388), candidate `ca1b07c3` (on live source `3630c9ec`). maxScale 20, concurrency 80, same secret and service account.
+- **Checks:** served source zips downloaded back: every file equals the candidate tree (reminder 64 files, each trigger 232 files, 0 differ); the two trigger archives are identical to each other. Focused tests before release: confirmation candidate full suite 2,783 (1 pre-existing OWNERSHIP failure, same on the unchanged base), reminder related set green; the reminder race test (authorized, clock passes the start, build refused: no e-mail, reservation released, `start_passed`, retry not a duplicate) with negative controls. No errors in the three services' logs after deploy.
+- **Behaviour:** Whitecross only (exact tenant id), appointments up to 31 Dec 2026 23:59:59.999 London; 1 Jan 2027 and later and every other salon are byte-identical to before. A reminder for a start `<= now` is not built or sent; the reservation is settled `failed`.
+- **Rollback target:** traffic back to `salownsendreminder-00016-lon`, `salownbookingconfirmationtrigger-00050-kew`, `salownbookingconfirmedemailtrigger-00048-cuz` (not executed).
+- **Main twin:** `79012ac3` (`[skip ci]`, 8 paths, main's `gated()` wrapper kept; tests renamed `festiveNote.confirmation/reminder.test.js`); claim closed and `functions/src/index.ts` handed back to billing at `a2b3797c`. No deploy workflow path touched.
+- **Open:** the note stops by itself after 31 Dec 2026; removing the code is optional later. Billing candidates built on an older main must pick up the `salownSendReminder` hunk.
+
 ## R-2026-12-16-A — Hosting: `salown` (REMINDER-WINDOW-12H: the Admin booking panel offers "Send reminder email" from 12 h before the appointment instead of 2 h, measured on `startTime`) · **DEPLOYED_VERIFIED (served 102/102, button seen present and absent in the live Admin); no reminder sent by this session**
 
 - **Approval:** owner, 2026-12-17 session instruction (salOWN panel only; the billing Admin candidate explicitly excluded).
