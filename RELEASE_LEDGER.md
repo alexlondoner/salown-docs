@@ -1,5 +1,14 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-17-D — Function: `salownLandingChat` (landing assistant price text: Standard GBP 19.99 / Pro GBP 39.99, no VAT claim) · **DEPLOYED_VERIFIED (revision 100 % traffic, served source == release workspace)**
+
+- **Approval:** owner, 2026-12-17: this function only, then the same narrow change to main `[skip ci]`; Admin, snapshot, static pages and other functions excluded; no real visitor chat.
+- **Pre-release:** live pin re-measured: `salownlandingchat-00003-bas`, source gen 1792512472333525 (unchanged). Runtime before: 256Mi, cpu 1, 60 s, max instances 20, concurrency 80, secrets `ANTHROPIC_API_KEY:1`, `BREVO_API_KEY:2`, compute service account, ALLOW_ALL, nodejs22. `maxInstances: 20` was NOT in source (live-only), so owner chose to declare it with the hunk.
+- **Release:** `./scripts/deploy-functions.sh salownLandingChat` from an isolated workspace (repo skeleton from origin/main + the live source archive + the reviewed `landingGuide.ts` hunk + one `maxInstances: 20` line; `--check-only` and `functionsArchiveManifest` clean first). First attempt stopped on a cloudbilling HTTP 429 before any upload (revision unchanged); retried once. `-00003-bas` -> **`-00004-ped`**, source gen **1797543084935024**.
+- **Checks:** runtime before/after identical (only revision and source generation differ); Cloud Run service diff: this service only (138 -> 138); served source zip == workspace (lib identical; the test file is not uploaded); served guide has `Standard — £19.99/mo`, `Pro — £39.99/mo`, "Prices are the total you pay each month."; no `£29`, `£49`, `£69`, "VAT included" or "Starter" (live before: `£29` and `£69` present). Tests: new fake-chat price test + existing landingChat suite 56/56, negative control red on the live guide. No real chat, no e-mail.
+- **Rollback target:** traffic to `salownlandingchat-00003-bas` or redeploy source gen 1792512472333525. Not executed.
+- **Open:** `hosting/barbers.html` ("Paid plans from £29/month") and `vs-booksy.html` FAQ still show the old prices (static pages, separate release). Main twin: `82804ffa` (`[skip ci]`).
+
 ## R-2026-12-17-B — Hosting: `hosting:salown` (D1 step 1: billing price screen Standard GBP 19.99 / Pro GBP 39.99, neutral total-price note, no VAT claim, purchase button inert) · **DEPLOYED_VERIFIED (served files == local build)**
 
 - **Approval:** owner, 2026-12-17: D1 (Admin price screen first, then `salownGetBillingSnapshot`); copy approved: neutral note "Prices are the total you pay each month." / TR "Fiyatlar her ay ödeyeceğiniz toplam tutardır.", removal of "VAT included / KDV dahildir", no seller/VAT wording. Payment functions, parameters, Stripe, rules, sweep and e-mail excluded.
