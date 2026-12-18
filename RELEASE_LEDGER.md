@@ -1,5 +1,40 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-18-F — Function: `salownSendManualLoyaltyAdjustmentEmail` (SALON-DISPLAY-NAME-EMAILS: Whitecross shows `settings.shopName` "I CUT Whitecross Barbers" in the manual points-adjustment e-mail) · **DEPLOYED_VERIFIED (revision 100 % traffic, served source == candidate)**
+
+- **Approval:** owner, 2026-12-18: this function as its own target (candidate `8ee1e9c5`), then the narrow main twin `[skip ci]`; marketing senders, v3/echo, other name candidates excluded. No real e-mail, no live data write.
+- **Pre-release (re-measured):** `salownsendmanualloyaltyadjustmentemail-00053-haj`, source gen `1795523180882915` (identical to the 2026-12-17 byte comparison, differ=0, so the base is the served archive); origin/main `84a4fa5a`; claim owners read on origin/main.
+- **Release:** `./scripts/deploy-functions.sh salownSendManualLoyaltyAdjustmentEmail` from the candidate's own workspace (live lineage `52c7801f` + candidate; guard scripts overlaid from origin/main); in that workspace: `tsc` build, archive manifest (94 files, clean), `--check-only` (namespace guard OK, gated-release guard "no gated hunk"). -> **`-00054-bum`**, source gen **`1797606802980994`**, 2026-12-18T15:14:10Z.
+- **Source diff vs live base:** `index.ts` +3/-1 (one `emailSalonName(tenantId, settings, …)` call + import) and the new `emails/displayName.ts`; tests not shipped. Nothing else.
+- **Checks:** runtime before/after identical (20 / 256Mi / 1 CPU / 80 / 60 s, `BREVO_API_KEY`); Cloud Run 139 services, only this one moved; served archive == candidate (differ=0, only `lib/` extra); emulator handler 2/2 (Whitecross shows the I CUT name in sender, subject and body; look-alike and other salons keep the legacy name); only log line after the deploy is Google's revision GET probe ("Invalid request").
+- **Rollback target:** traffic to `-00053-haj` or redeploy source gen `1795523180882915` (archive: `~/release-work/name-consistency-20261217/live-archives/`). Not executed.
+- **Main twin:** `5931b5ab` (`[skip ci]`; hosting unchanged `4c77566da85436c5`), claim handover `1afd4a25` / handback `c0e9b4d1`. On main this handler sits behind the K4 + marketing-basis gates, so its main behaviour is pinned by `displayName.wiring.test.js`; the handler proof is the live-lineage run. Evidence: `~/release-work/name-rollout-20261218/evidence/salownSendManualLoyaltyAdjustmentEmail/`.
+
+## R-2026-12-18-E — Hosting: `hosting:salown` (REVIEW-COPY: the three public sample e-mail pages no longer offer "5-star review for 100 points") · **DEPLOYED_VERIFIED (served files == main `c92de7c4`)**
+
+- **Approval:** owner, 2026-12-18: remove the review-for-points / 5-star ask from remaining examples; honest, reward-free review request only; Hosting target only if needed.
+- **Release:** live version cloned through the Hosting API (config + all 104 files copied from `6e28ccc312622a1a`), exactly three files replaced (`/emails/confirmation.html`, `/emails/loyalty.html`, `/emails/reschedule.html`), no build, no Admin source, no staff-bundle: `6e28ccc312622a1a` -> **`b39e44e3c2d8dcf0`** (release `1797601299737000`, 2026-12-18T13:41:39Z). Release step aborts unless live == pin. REL-1: no `firebase deploy`/`build:staff` ran, nothing to restore.
+- **Checks:** config identical to the pin, same 104 paths, changed = those 3; live pages == main `c92de7c4`; cancellation + campaign pages unchanged; `salown-staff` `9acb6553bca3477e` unchanged; live `salownSendBookingConfirmation` (-00110-jiy) is the retired fail-closed version with no offer text.
+- **Rollback target:** hosting version `6e28ccc312622a1a`. Superseded as live by `4c77566da85436c5` (R-2026-12-18-B), which kept these pages.
+- **Main twin:** `c92de7c4` (`[skip ci]`: pages, previews, guard test `reviewRequestCopy.test.js`). Earlier e-mails and points balances untouched; promises note: `~/release-work/loyalty-receipt-20261218/evidence/PRIOR-PROMISES-NOTE.md`.
+
+## R-2026-12-18-D — Function: `salownSendLoyaltyEmail` (loyalty receipt: Whitecross name, milestone £ from the real redeem rate to the penny, neutral "Book Your Next Visit Online", honest reward-free review request) · **DEPLOYED_VERIFIED (revision 100 % traffic, served source == candidate)**
+
+- **Approval:** owner, 2026-12-18: this function only, then the narrow main twin `[skip ci]`; no real test e-mail; balances, earnings, redemptions and payment records untouched.
+- **Release:** `salownsendloyaltyemail-00071-map` (source gen `1795523072064839`, live pin re-measured, unchanged) -> **`-00072-nit`** (source gen **`1797597597613022`**, 2026-12-18T12:40:47Z), candidate **`d757f2df`** on `de06452a` / live lineage `ecc16c44`; `--check-only` in the candidate workspace (first run refused because a sibling worktree looked like a second repo; removed, passed) + archive manifest 232 files clean.
+- **Source diff vs live base:** `index.ts` +9/-4, `emailTemplates.ts` (review CTA + heading), `displayName.ts`, `loyaltyReceiptValue.ts` (new); tests not shipped. Emulator handler test 9/9 (name in header/subject/sender/booking label, milestones 20→£1/50→£2.50/100→£5 and explicit `redeemRate`, deposit split, points, no writes to money/points), unit 6/6, full functions suite green after commit.
+- **Checks:** runtime identical (20 / 256Mi / 1 / 80 / 60 s, `BREVO_API_KEY`; trigger filter order differed once, same filters); served archive == candidate (differ=0); hosting unchanged.
+- **Rollback target:** traffic to `-00071-map` or redeploy gen `1795523072064839`. Not executed.
+- **Main twin:** `ced7ae84` (`[skip ci]`), claim handover `b81022cd` / handback `1c05a389`. Open: earlier promises ("5★ review -> 100 points by hand") are a separate owner decision (`PRIOR-PROMISES-NOTE.md`); no retroactive change.
+
+## R-2026-12-18-C — Function: `salownEmailOptOut` (Whitecross opt-out page shows `settings.shopName`; `maxInstances: 12` now declared in source) · **DEPLOYED_VERIFIED (revision 100 % traffic, served source == candidate)**
+
+- **Approval:** owner, 2026-12-18: this function only; no real unsubscribe triggered.
+- **Release:** `salownemailoptout-00047-gaq` (source gen `1783908203802326`, re-measured) -> **`-00048-sux`** (source gen **`1797552223011727`**, 2026-12-18T00:04:37Z), candidate **`858a88dd`** on live lineage `7ca7c4d2` (the live archive was byte-identical to it); `firebase deploy --only functions:salown:salownEmailOptOut` from the candidate workspace (that tree has no wrapper; namespace `--check-only` was run from the main checkout and is NOT counted as a candidate-workspace check).
+- **Checks:** runtime identical (maxInstances 12, 256Mi, 1 CPU, 80, 60 s, no secrets); served archive == candidate (differ=0); emulator 6/6; the live parameterless GET returned 400 "Missing email or tenant" (proves reachability, NOT the Whitecross name — that is proven by the emulator); hosting unchanged.
+- **Rollback target:** traffic to `-00047-gaq` or redeploy gen `1783908203802326`. Not executed.
+- **Main twin:** `3a6965ad` (`[skip ci]`), claim handover `41d09768` / handback `a6b867f7`.
+
 ## R-2026-12-18-B — Hosting: `hosting:salown` (Whitecross Finance exit-settlement card: summary shows the clause 7.2 adjustment row and the total after it) · **DEPLOYED_VERIFIED (served files == local build)**
 
 - **Approval:** owner, 2026-12-18: this one Admin file only, a targeted `hosting:salown` deploy from an isolated `git archive` workspace, the served-vs-build file check, then the main twin `[skip ci]`. Functions, rules, Firestore data and e-mail were excluded. No build, deploy or live-data action was taken while writing this record.
