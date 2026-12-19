@@ -1,5 +1,35 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-19-B — Function: `salownNotifyBookingUpdated` (SALON-DISPLAY-NAME-EMAILS: the staff-reschedule notice shows `settings.shopName` for Whitecross) · **DEPLOYED_VERIFIED (revision 100 % traffic, served source == candidate)**
+
+- **Approval:** owner, 2026-12-18/19: this function as its own target, then the narrow main twin `[skip ci]`; marketing senders, v3/echo and the other name candidates excluded; no real e-mail or booking, no live data write. 
+- **Pre-release (re-measured):** `salownnotifybookingupdated-00115-gut`, source gen `1795012502895061` (unchanged since the 2026-12-17 byte comparison, differ=0); origin/main `eb4e3719`.
+- **Release:** `salownnotifybookingupdated-00115-gut` -> **`-00116-xim`**, source gen **`1797639227719813`** (2026-12-19), candidate **`e0df64ed`** on live lineage `166918a8`; `./scripts/deploy-functions.sh <fn>` from the candidate's own release workspace (candidate + guard scripts overlaid from origin/main; `tsc` build, archive manifest clean, `--check-only` namespace guard OK + gated-release guard "no gated hunk" all run IN that workspace).
+- **Source diff vs live base:** `emails/index.ts` +3/-2 (import + the salon-name line in the confirmation AND reschedule builders; this function reaches only the reschedule builder) and the new `emails/displayName.ts`; tests not shipped.
+- **Checks:** runtime identical (20 / 256Mi / 1 CPU / 80 / 60 s, `BREVO_API_KEY`); Cloud Run 139 services, only this one moved; served archive == candidate (differ=0); unit 13/13 (Whitecross shows the I CUT name in subject, body, sender and calendar title; look-alike and other salons byte-identical); no ERROR logs after the deploy.
+- **Rollback target:** traffic to `-00115-gut` or redeploy source gen `1795012502895061`. Not executed.
+- **Main twin:** `8011223e` (`[skip ci]`: `emails/index.ts` both builders, `displayName.confirmation.test.js`, wiring pin; hosting unchanged `4c77566da85436c5`). `emails/index.ts` was already in the display-name claim, no handover needed.
+
+## R-2026-12-19-A — Function: `salownCancelByToken` (SALON-DISPLAY-NAME-EMAILS: cancellation mail shows `settings.shopName` for Whitecross; refund code untouched) · **DEPLOYED_VERIFIED (revision 100 % traffic, served source == candidate)**
+
+- **Approval:** owner, 2026-12-18/19: this function as its own target, then the narrow main twin `[skip ci]`; marketing senders, v3/echo and the other name candidates excluded; no real e-mail or booking, no live data write. Special check: the refund behaviour must not change.
+- **Pre-release (re-measured):** `salowncancelbytoken-00078-voq`, source gen `1795521730200959` (identical to the byte comparison incl. the reconstructed base `2c7d9550`, differ=0); origin/main `36457a0a`.
+- **Release:** `salowncancelbytoken-00078-voq` -> **`-00079-voy`**, source gen **`1797638779472730`** (2026-12-19T00:07Z), candidate **`3e32288f`** on `2c7d9550`; `./scripts/deploy-functions.sh <fn>` from the candidate's own release workspace (candidate + guard scripts overlaid from origin/main; `tsc` build, archive manifest clean, `--check-only` namespace guard OK + gated-release guard "no gated hunk" all run IN that workspace).
+- **Source diff vs live base:** `index.ts` +3/-1: one salon-name expression + the import; the new `emails/displayName.ts`. **Refund unchanged:** the callable (163 lines) differs from the live base in exactly that one line; all 33 refund lines (Connect `refunds.create`, EXTERNAL_CHECKOUT refund intent, policy window) are identical (`evidence/salownCancelByToken/refund-block-diff.txt`).
+- **Checks:** runtime identical (20 / 256Mi / 1 CPU / 80 / 60 s, `BREVO_API_KEY` + `SALOWN_STRIPE_SECRET_KEY`); Cloud Run 139, only this one moved; served archive == candidate (differ=0); existing `refundIntent.test.js` on the candidate AND on main: 23 pass / 0 fail / 2 skipped (cross-repo whitecross-site tests, repo absent here); real-handler emulator 2/2; the only log line is Google's revision GET probe. No live refund or cancellation was triggered.
+- **Rollback target:** traffic to `-00078-voq` or redeploy source gen `1795521730200959`. Not executed.
+- **Main twin:** `3c8cc811` (`[skip ci]`), claim handover `d13d9c73` / handback `eb4e3719`; hosting unchanged.
+
+## R-2026-12-18-G — Function: `salownRescheduleByToken` (SALON-DISPLAY-NAME-EMAILS: reschedule mail shows `settings.shopName` for Whitecross) · **DEPLOYED_VERIFIED (revision 100 % traffic, served source == candidate)**
+
+- **Approval:** owner, 2026-12-18/19: this function as its own target, then the narrow main twin `[skip ci]`; marketing senders, v3/echo and the other name candidates excluded; no real e-mail or booking, no live data write. 
+- **Pre-release (re-measured):** `salownreschedulebytoken-00081-ret`, source gen `1795012385230645` (byte comparison differ=0); origin/main `f1643d7d`.
+- **Release:** `salownreschedulebytoken-00081-ret` -> **`-00082-led`**, source gen **`1797611465375493`** (2026-12-18T16:32Z), candidate **`12adc39e`** on `6701cc19`; `./scripts/deploy-functions.sh <fn>` from the candidate's own release workspace (candidate + guard scripts overlaid from origin/main; `tsc` build, archive manifest clean, `--check-only` namespace guard OK + gated-release guard "no gated hunk" all run IN that workspace).
+- **Source diff vs live base:** `index.ts` +3/-1 (one salon-name expression + the import) and `emails/displayName.ts`.
+- **Checks:** runtime identical (20 / 256Mi / 1 CPU / 80 / 60 s, `BREVO_API_KEY`); Cloud Run 139, only this one moved; served archive == candidate (differ=0); real-handler emulator 2/2 (also on main); no refund code in this callable (0 matches).
+- **Rollback target:** traffic to `-00081-ret` or redeploy source gen `1795012385230645`. Not executed.
+- **Main twin:** `d0869c4d` (`[skip ci]`), claim handover `9ff5aa49` / handback `36457a0a`; hosting unchanged.
+
 ## R-2026-12-18-F — Function: `salownSendManualLoyaltyAdjustmentEmail` (SALON-DISPLAY-NAME-EMAILS: Whitecross shows `settings.shopName` "I CUT Whitecross Barbers" in the manual points-adjustment e-mail) · **DEPLOYED_VERIFIED (revision 100 % traffic, served source == candidate)**
 
 - **Approval:** owner, 2026-12-18: this function as its own target (candidate `8ee1e9c5`), then the narrow main twin `[skip ci]`; marketing senders, v3/echo, other name candidates excluded. No real e-mail, no live data write.
