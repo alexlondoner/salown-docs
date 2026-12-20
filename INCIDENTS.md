@@ -41,6 +41,19 @@ Every incident opens with `## YYYY-MM-DD — short title`, immediately followed 
 
 **Tag dictionary (CANONICAL — only these; sprawl forbidden):** `#security` `#stripe` `#secrets` `#config` `#deploy` `#normalization` `#permission` `#race` `#timezone` `#parser` `#email` `#data-loss` `#shared-infra`. A new tag is added only if a genuinely new class emerges (e.g. twins like `#payment`+`#payments`+`#stripe-payment` are FORBIDDEN → all `#stripe`). Every entry carries a `**Tags:**` line.
 
+## 2026-12-20 — First scheduled trial-sweep run delivered an overdue "ends in 7 days" in-app reminder 4 days before the end (salownTrialLifecycleSweep)
+
+**Severity:** 🟡 Medium · **Owner:** alish/billing-m3 · **Status:** 🟡 Open (customer-visible notice left in place by owner decision; fix is a local candidate, not deployed) · **Affected area:** trial lifecycle sweep / in-app reminders
+
+**Discovery:** read-only post-release measurement after the first natural Scheduler run of the newly released sweep (R-2026-12-20-A), 13:28Z.
+**Impact:** the single trialing salon got one unread in-app notification titled "Your salOWN trial ends in 7 days" while the trial really ended in 4 days. No e-mail (mode unset), no lifecycle transition.
+**Root Cause:** `planReminders` queued the most recent due milestone without checking that its wording is still true. A job that first runs after a milestone's day (here: released 3 days after D-7 was due) delivers that milestone with its old text. The release forecast "first runs change nothing before 21 Dec" missed this because it only considered milestones not yet due.
+**Bug Class:** Stale-state delivery / time-dependent copy (message truth not re-checked at queue time).
+**Resolution:** none live. Owner decision 2026-12-20: do not delete, alter or resend the notice; no other live correction. LOCAL candidates: `twin/billing-sweep-overdue-fix-on-live-a8169a03` (fa778de2) and the main-twin port `twin/billing-sweep-overdue-fix-on-main-20261220` (8b7620cd): D-7/D-3/D-1 are eligible only on the tenant-local calendar day they are true for; a missed milestone is retired as skipped and the job continues with the next correct one; a queued row whose day passed is cancelled stale at send time; D0 ("has ended") stays state-based. Not deployed, not pushed.
+**Prevention:** any release that adds a reminder/notification job must forecast its FIRST run against already-overdue milestones, not only future ones; reminder copy that names a day count must be re-validated at queue and send time.
+**Regression Tests:** `functions/src/onboarding/trialLifecycle.test.js` "B overdue: ..." (4 tests; fail without the fix, pass with it); emulator `trialStore` 27/27, handler suites 16/16 on the main-twin port.
+**Related:** R-2026-12-20-A (RELEASE_LEDGER) · residual: the card-saved D0 wording ("ends today") is still state-based and could be late by up to the grace period; not addressed here.
+
 ## 2026-11-24 — Treatwell prepaid booking imported with £0 paid (TREATWELL-T2199233804, Whitecross)
 
 **Severity:** 🟠 High · **Owner:** alish/tw-price-parse · **Status:** 🟡 Open (data repaired, parser hardened; root cause not proven) · **Affected area:** Treatwell import via Brevo inbound → parseInbox dispatch; checkout of prepaid imports
