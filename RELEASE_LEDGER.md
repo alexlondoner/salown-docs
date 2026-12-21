@@ -1,5 +1,91 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-21-C — Function: `salownCreateBooking` (C2: stores the pending marketing double-opt-in request for a ticked Whitecross hosted booking; no e-mail while the switch is absent) · **DEPLOYED_VERIFIED (served source == manifest)**
+
+- **Approval:** owner, 2026-12-21 11:24Z: only this function from `9b3d0f58`; no test booking, no e-mail; C3 Hosting, N1, K1, main push and any marketing send excluded.
+- **Pre-release (re-measured):** `salowncreatebooking-00013-wer`, source gen `1797032830636191`; all G/C1 pins as below; switch absent, `marketingBasis` 0, rate counter 0, budget 4 docs (last 7 Dec); origin/main `4569fa6c`. S0 `campaignScheduling.enabled=false` (updateTime `2026-12-19T22:17:52.014198Z`).
+- **Release:** `salowncreatebooking-00013-wer` -> **`salowncreatebooking-00014-xaz`**, source gen **`1797852727934191`** (updateTime 2026-12-21T11:33:05Z), candidate **`9b3d0f58b30a748dbd97c37136af851166a7a6d2`** on live lineage `1ff6e851`; archive manifest 188 files, digest `0e65c718ab94dbed0e369b22c4830a1f6bf647fbfe9d4494a6c258da071dc8bd`. europe-west2; `./scripts/deploy-functions.sh salownCreateBooking` from an isolated workspace (candidate + guard scripts overlaid from origin/main), `tsc` build, `--check-only` OK.
+- **Source diff:** non-test +527/-0 in 3 files.
+- **Checks:** runtime 256Mi / 1 CPU / 60 s / 80 / max 20, no secret; service set unchanged (142), only this one moved; one empty-payload call refused `INVALID_INPUT`, nothing written; switch, `marketingBasis`, counters, budget and Hosting unchanged. If the consent record cannot be written the booking still succeeds (`marketingConsentRecorded:false`). No marketing or test e-mail sent.
+- **Closed-switch behaviour:** the live booking page has no tick box, so no request is expected; a ticked request sent directly to the callable would still be stored as pending and parked (no e-mail). The C2b candidate stops storing it while the switch is closed.
+- **Known defect (W1):** the public callable drops `marketingConsentRecorded/Reason`, so the "not saved" line can never show until C2b is released (candidate, NOT released).
+- **Rollback target:** traffic to `salowncreatebooking-00013-wer` or redeploy source gen `1797032830636191`. Removes only the consent recording; opens no send path. Not executed.
+- **Main twin:** none. The candidate `982a05c3` is local only, so main does NOT carry the live code: do not deploy this function from main.
+- **Source backup:** private origin `backup/live/create-booking-9b3d0f58`. **Evidence (owner's Mac):** `~/release-work/` mkt-c2-20261221, mkt-c2-pre-20261221.
+- **Recorded:** retrospectively on 2026-12-21 from the release evidence; the live revision and source generation were re-read at 18:10Z and are unchanged since the release, and the stored served archive was re-compared with the release manifest (differ=0).
+
+## R-2026-12-21-B — Function: `salownMarketingConfirmRequest` (NEW; C1b: Firestore trigger that would mail the double-opt-in link; inert while the switch is absent) · **DEPLOYED_VERIFIED (served source == manifest)**
+
+- **Approval:** owner, 2026-12-21 01:03Z: only this function from `6c2c6d72`; trigger not to be run by hand; no e-mail.
+- **Pre-release (re-measured):** C1a `-00001-deb`, G1-G3 pins, `salownCreateBooking -00013-wer`; switch absent, `marketingBasis` 0; origin/main `4569fa6c`. S0 `campaignScheduling.enabled=false` (updateTime `2026-12-19T22:17:52.014198Z`).
+- **Release:** NEW **`salownmarketingconfirmrequest-00001-hol`**, source gen **`1797815470410355`** (updateTime 2026-12-21T01:12:19Z), candidate **`6c2c6d720f6f394539d6b7c5c709c40457f618ab`**; archive manifest 98 files, digest `89a3eea34c04f9be952e4e87f98986f16e03802a72e3cc8ce8603310c43a62f1` (same tree as R-2026-12-21-A). europe-west2; `./scripts/deploy-functions.sh salownMarketingConfirmRequest` from an isolated workspace (candidate + guard scripts overlaid from origin/main), `tsc` build, `--check-only` OK.
+- **Source diff:** new function; other functions in the tree were not deployed.
+- **Checks:** 256Mi / 1 CPU / 60 s / 80 / max 5, `BREVO_API_KEY`; Eventarc `google.cloud.firestore.document.v1.written` on `tenants/{tenantId}/marketingBasis/{emailId}`, database `(default)`, no retry; services 140 -> 141, only this one added; no processing or mail log; budget docs unchanged. No marketing or test e-mail sent.
+- **Rollback:** no earlier revision exists. Safe state = leave deployed with the switch absent. Removal means deleting the function: only on the owner's explicit request.
+- **Main twin:** none. The candidate `982a05c3` is local only, so main does NOT carry the live code: do not deploy this function from main.
+- **Source backup:** private origin `backup/live/marketing-confirm-6c2c6d72`. **Evidence (owner's Mac):** `~/release-work/` mkt-c1b-20261221, mkt-c1-pre-20261220.
+- **Recorded:** retrospectively on 2026-12-21 from the release evidence; the live revision and source generation were re-read at 18:10Z and are unchanged since the release, and the stored served archive was re-compared with the release manifest (differ=0).
+
+## R-2026-12-21-A — Function: `salownMarketingConfirm` (NEW; C1a: public confirmation page of the double opt-in; inert while the switch is absent) · **DEPLOYED_VERIFIED (served source == manifest)**
+
+- **Approval:** owner, 2026-12-21 00:09Z: only this HTTP function from `6c2c6d72`; no e-mail; C1b, booking, Hosting, K1 and main push excluded.
+- **Pre-release (re-measured):** G1-G3 pins, `salownCreateBooking -00013-wer`; switch absent, `marketingBasis` 0, rate counter 0; origin/main `4569fa6c`. S0 `campaignScheduling.enabled=false` (updateTime `2026-12-19T22:17:52.014198Z`).
+- **Release:** NEW **`salownmarketingconfirm-00001-deb`**, source gen **`1797811910817359`** (updateTime 2026-12-21T00:12:42Z), candidate **`6c2c6d720f6f394539d6b7c5c709c40457f618ab`**; archive manifest 98 files, digest `89a3eea34c04f9be952e4e87f98986f16e03802a72e3cc8ce8603310c43a62f1`. europe-west2; `./scripts/deploy-functions.sh salownMarketingConfirm` from an isolated workspace (candidate + guard scripts overlaid from origin/main), `tsc` build, `--check-only` OK.
+- **Source diff:** new function; other functions in the tree were not deployed.
+- **Checks:** 256Mi / 1 CPU / 60 s / 80 / max 5, no secret, public HTTP; services 139 -> 140, only this one added; GET 200 (button page), malformed POST 400 "Link not valid"; nothing written (`marketingBasis` 0, rate counter 0). No marketing or test e-mail sent.
+- **Rollback:** no earlier revision exists. Safe state = leave deployed with the switch absent. Removal means deleting the function: only on the owner's explicit request.
+- **Main twin:** none. The candidate `982a05c3` is local only, so main does NOT carry the live code: do not deploy this function from main.
+- **Source backup:** private origin `backup/live/marketing-confirm-6c2c6d72`. **Evidence (owner's Mac):** `~/release-work/` mkt-c1a-20261221, mkt-c1-pre-20261220.
+- **Recorded:** retrospectively on 2026-12-21 from the release evidence; the live revision and source generation were re-read at 18:10Z and are unchanged since the release, and the stored served archive was re-compared with the release manifest (differ=0).
+
+## R-2026-12-20-E — Function: `salownCampaignScheduleSendNext` (G3b: scheduled-campaign "send next" refuses every salon but Whitecross, any trial, and any recipient without a confirmed marketing basis) · **DEPLOYED_VERIFIED (served source == manifest)**
+
+- **Approval:** owner, 2026-12-20 21:35Z: only this function from `03b8ca99`; not to be called; no e-mail.
+- **Pre-release (re-measured):** `salowncampaignschedulesendnext-00001-gig`, source gen `1795897760437796`; Worker `-00003-cup` with 47 natural ticks, all `skipped=disabled processed=0`; active schedules 0; origin/main `4569fa6c`. S0 `campaignScheduling.enabled=false` (updateTime `2026-12-19T22:17:52.014198Z`).
+- **Release:** `salowncampaignschedulesendnext-00001-gig` -> **`salowncampaignschedulesendnext-00002-nul`**, source gen **`1797803659166960`** (updateTime 2026-12-20T21:55:14Z), candidate **`03b8ca999ff628632acb90615deec04f8c26053d`** on live lineage `08b146b9`; archive manifest 102 files, digest `96e9ee1f1a95dba8b147ae4c1efdc2ac71593e80b23c7b684220ab22da80f6e1` (same tree as R-2026-12-20-D). europe-west2; `./scripts/deploy-functions.sh salownCampaignScheduleSendNext` from an isolated workspace (candidate + guard scripts overlaid from origin/main), `tsc` build, `--check-only` OK.
+- **Source diff:** gate + consent basis + salon name on `08b146b9`.
+- **Checks:** runtime identical (512Mi / 1 CPU / 120 s / 80 / max 3, `BREVO_API_KEY`); only this service moved; Scheduler, Hosting, active schedules (0) unchanged. Tests reused from the D precheck (163 pass, 2 skipped, 1 red that is also red on the untouched base). No marketing or test e-mail sent.
+- **Rollback target (OWNER DECISION ONLY, never automatic: it re-opens an UNGATED send path):** `salowncampaignschedulesendnext-00001-gig`, source gen `1795897760437796`. Not executed.
+- **Main twin:** none. The candidate `982a05c3` is local only, so main does NOT carry the live code: do not deploy this function from main.
+- **Source backup:** private origin `backup/live/campaign-schedule-03b8ca99`. **Evidence (owner's Mac):** `~/release-work/` mkt-g3b-20261220.
+- **Recorded:** retrospectively on 2026-12-21 from the release evidence; the live revision and source generation were re-read at 18:10Z and are unchanged since the release, and the stored served archive was re-compared with the release manifest (differ=0).
+
+## R-2026-12-20-D — Function: `salownCampaignScheduleWorker` (G3a: the scheduled-campaign worker holds every campaign that fails the same gates) · **DEPLOYED_VERIFIED (served source == manifest)**
+
+- **Approval:** owner, 2026-12-20 14:38Z: only this function from `03b8ca99`; worker not to be triggered by hand; no e-mail.
+- **Pre-release (re-measured):** `salowncampaignscheduleworker-00002-gib`, source gen `1795898953441821`; active schedules 0; one Scheduler job ENABLED, every 5 minutes; origin/main `4569fa6c`. S0 `campaignScheduling.enabled=false` (updateTime `2026-12-19T22:17:52.014198Z`).
+- **Release:** `salowncampaignscheduleworker-00002-gib` -> **`salowncampaignscheduleworker-00003-cup`**, source gen **`1797788601879626`** (updateTime 2026-12-20T17:44:13Z), candidate **`03b8ca999ff628632acb90615deec04f8c26053d`** on live lineage `08b146b9`; archive manifest 102 files, digest `96e9ee1f1a95dba8b147ae4c1efdc2ac71593e80b23c7b684220ab22da80f6e1`. europe-west2; `./scripts/deploy-functions.sh salownCampaignScheduleWorker` from an isolated workspace (candidate + guard scripts overlaid from origin/main), `tsc` build, `--check-only` OK.
+- **Source diff:** gate + consent basis + salon name on `08b146b9`.
+- **Checks:** runtime identical (512Mi / 1 CPU / 540 s / 80 / max 1, `BREVO_API_KEY`); same single Scheduler job; first natural ticks seen later the same day (`skipped=disabled processed=0`, 47 by 21:35Z); tests 163 pass, 2 skipped, 1 red that is also red on the untouched base. No marketing or test e-mail sent.
+- **Rollback target (OWNER DECISION ONLY, never automatic: it re-opens an UNGATED send path):** `salowncampaignscheduleworker-00002-gib`, source gen `1795898953441821`. Not executed.
+- **Main twin:** none. The candidate `982a05c3` is local only, so main does NOT carry the live code: do not deploy this function from main.
+- **Source backup:** private origin `backup/live/campaign-schedule-03b8ca99`. **Evidence (owner's Mac):** `~/release-work/` mkt-g3a-20261220, mkt-g3a-pre-20261220.
+- **Recorded:** retrospectively on 2026-12-21 from the release evidence; the live revision and source generation were re-read at 18:10Z and are unchanged since the release, and the stored served archive was re-compared with the release manifest (differ=0).
+
+## R-2026-12-20-C — Function: `sendMarketingEmail` (G2: single marketing send refuses every salon but Whitecross, any trial, and any recipient without a confirmed marketing basis; uses the shared Brevo budget) · **DEPLOYED_VERIFIED (served source == manifest)**
+
+- **Approval:** owner, 2026-12-20 11:45Z: only this function from `5ad4ead7`; no real or test e-mail.
+- **Pre-release (re-measured):** `sendmarketingemail-00074-fax`, source gen `1795523361425989`; G1 `-00021-fex`; origin/main `e54ac72a` (claim-only movement). S0 `campaignScheduling.enabled=false` (updateTime `2026-12-19T22:17:52.014198Z`).
+- **Release:** `sendmarketingemail-00074-fax` -> **`sendmarketingemail-00075-hiz`**, source gen **`1797767529694547`** (updateTime 2026-12-20T11:53:09Z), candidate **`5ad4ead794cd10168ffddce875eb2d4b3912adea`** on live lineage `f7e8981e`; archive manifest 292 files, digest `50b1b1b608c3b6fa7aef97fa614dede2f808531c7701f5c8dad9b224ae9af8c9`. europe-west2; `./scripts/deploy-functions.sh sendMarketingEmail` from an isolated workspace (candidate + guard scripts overlaid from origin/main), `tsc` build, `--check-only` OK.
+- **Source diff:** +2516/-9 in 15 files against the live base (as in the approved package).
+- **Checks:** runtime identical (256Mi / 1 CPU / 60 s / 80 / max 20, `BREVO_API_KEY`); only this service moved; unauthenticated call refused. No marketing or test e-mail sent.
+- **Rollback target (OWNER DECISION ONLY, never automatic: it re-opens an UNGATED send path):** `sendmarketingemail-00074-fax`, source gen `1795523361425989`. Not executed.
+- **Main twin:** none. The candidate `982a05c3` is local only, so main does NOT carry the live code: do not deploy this function from main.
+- **Source backup:** private origin `backup/live/send-marketing-email-5ad4ead7`. **Evidence (owner's Mac):** `~/release-work/` mkt-g2-20261220.
+- **Recorded:** retrospectively on 2026-12-21 from the release evidence; the live revision and source generation were re-read at 18:10Z and are unchanged since the release, and the stored served archive was re-compared with the release manifest (differ=0).
+
+## R-2026-12-20-B — Function: `sendCampaignBulk` (G1: bulk marketing send refuses every salon but Whitecross, any trial, and any recipient without a confirmed marketing basis) · **DEPLOYED_VERIFIED (served source == manifest)**
+
+- **Approval:** owner, 2026-12-20 11:31Z: only this function from `02804eb0`; the ~1,800 lines of source difference from the older live base and one test that is also red on the untouched base were seen and accepted; no real or test e-mail.
+- **Pre-release (re-measured):** `sendcampaignbulk-00020-vug`, source gen `1792514057827153`; origin/main `9510315d`. S0 `campaignScheduling.enabled=false` (updateTime `2026-12-19T22:17:52.014198Z`).
+- **Release:** `sendcampaignbulk-00020-vug` -> **`sendcampaignbulk-00021-fex`**, source gen **`1797766608783294`** (updateTime 2026-12-20T11:37:47Z), candidate **`02804eb0563682791ac3fa8f980062c2625f1a1f`** on lineage `fc9edcde`; archive manifest 104 files, digest `a2adf76342ff0684ad0c189ee5cd61437e2075fe23d18c23486d9ab35fc25aeb`. europe-west2; `./scripts/deploy-functions.sh sendCampaignBulk` from an isolated workspace (candidate + guard scripts overlaid from origin/main), `tsc` build, `--check-only` OK.
+- **Source diff:** ~1,800 additive lines against the older live base (accepted by the owner).
+- **Checks:** runtime identical (512Mi / 1 CPU / 540 s / 80 / max 20, `BREVO_API_KEY`); 139 services, only this one moved; unauthenticated call refused. The budget-document count was not measured before the release, so "unchanged" is not claimed for it. No marketing or test e-mail sent.
+- **Rollback target (OWNER DECISION ONLY, never automatic: it re-opens an UNGATED send path):** `sendcampaignbulk-00020-vug`, source gen `1792514057827153`. Not executed.
+- **Main twin:** none. The candidate `982a05c3` is local only, so main does NOT carry the live code: do not deploy this function from main.
+- **Source backup:** private origin `backup/live/send-campaign-bulk-02804eb0`. **Evidence (owner's Mac):** `~/release-work/` mkt-g1-20261220.
+- **Recorded:** retrospectively on 2026-12-21 from the release evidence; the live revision and source generation were re-read at 18:10Z and are unchanged since the release, and the stored served archive was re-compared with the release manifest (differ=0).
+
 ## R-2026-12-20-A (sweep) — Function: `salownTrialLifecycleSweep` (NEW; trial lifecycle sweep, sweep-only candidate; the six D2 payment exports excluded) · **DEPLOYED_VERIFIED (revision 100 % traffic, served source == candidate; first scheduled run produced one UNEXPECTED in-app write, see below)**
 
 - **Approval:** owner, 2026-12-20: sequenced release rules (option B) first, then only this function; `SALOWN_TRIAL_MAIL_MODE` unset (no real e-mail); no exception for the single trialing tenant; D2 payment functions, Stripe, marketing and live mail mode out of scope.
