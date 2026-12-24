@@ -1,5 +1,16 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-24-N — Function: `salownGetBookingTerms` (one-step consent plan, step 7a-2: the published terms pointer also carries the panel values it was made from) · **DEPLOYED_VERIFIED (served source == manifest); one live call checked**
+
+- **Approval:** owner, 24 Dec 2026: ONLY this function from `63444faa`, project `havuz-44f70`, one targeted deploy without `--force`, one call for Whitecross, rollback to `-00002-rom` on an error. NOT approved: 7b, 7c, the terms switch (step 8). `9ad16c65` and `f17ec737` are withdrawn candidates and must not be released.
+- **Pre-release (re-measured directly before the deploy):** 173 function pins, 10 Hosting versions, Scheduler, salon hours, terms documents, K1 enabled:true, `campaignScheduling.enabled=false`, terms switch absent, claims valid, no parallel deploy or Cloud Build, > 68 GiB free; live archive vs candidate differs only in `index` and `bookings/bookingTerms` (src + lib).
+- **First gate run stopped** on two ERROR log lines of `-00002-rom` (16:24:58Z, 12 s after that revision was created: body-less GET requests answered 400, before any real call). Reviewed, excluded by exact revision, time and text; every gate was then run again.
+- **Release:** candidate **`63444faa8742608ca69e6252748d678359072b8c`** (`work/mkt-terms-extras-on-aa758494`) on live source `69365f62`; archive 194 files / 4,836,335 B, manifest digest `565894dfec5a8d67144a8b5402413199e4eaf780ba53a2f08ce4af630844a2fc`. `-00002-rom` / `1798129451273523` → **`salowngetbookingterms-00003-leb`** / **`1798131103849958`** (2026-12-24T16:52:29Z); served zip sha256 `5a9983dca47278dfee570c541092f66939d1a91cc73ff21a4b675ba6a3c2d248`, 194/194 byte-identical; settings and IAM unchanged; 100% traffic.
+- **Live check:** one call for `whitecross` (16:52:48Z): HTTP 200, `t1-3189505cca650230` (8 h / 2 h) == pointer version; the pointer's nine `inputs` equal the values stored in the salon's documents at that moment. Exactly one document changed: `bookingTermsPublished/current`. No WARNING / ERROR on the function, no ERROR in the project since the call.
+- **Effect:** none for customers; nothing reads the pointer until 7c and step 8.
+- **Rollback:** `gcloud run services update-traffic salowngetbookingterms --region europe-west2 --project havuz-44f70 --to-revisions salowngetbookingterms-00002-rom=100`. Only while the terms switch is off: that revision writes no `inputs`, and the 7c rules refuse a pointer without them.
+- **Main twin:** none; later releases of this function must be built on `63444faa`. **Evidence (owner's Mac):** `~/release-work/mkt-getterms2-deploy-20261224/`; design and tests: `~/release-work/mkt-extras-group-terms-20261224/HANDOFF-2.md`.
+
 ## R-2026-12-24-M — Function: `salownGetBookingTerms` (one-step consent plan, step 7a: publishes which booking terms version is current, for firestore.rules) · **DEPLOYED_VERIFIED (served source == manifest); one live call checked**
 
 - **Approval:** owner, 24 Dec 2026: ONLY this function from `69365f62`, project `havuz-44f70`, one call for Whitecross afterwards, rollback to `-00001-ger` on a problem. NOT approved: 7b (`createCheckoutSession`), 7c (`firestore.rules`), the terms switch (step 8).
