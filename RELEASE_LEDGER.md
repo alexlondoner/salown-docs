@@ -1,5 +1,16 @@
 # RELEASE_LEDGER.md — one row per release, per deployable unit
 
+## R-2026-12-24-M — Function: `salownGetBookingTerms` (one-step consent plan, step 7a: publishes which booking terms version is current, for firestore.rules) · **DEPLOYED_VERIFIED (served source == manifest); one live call checked**
+
+- **Approval:** owner, 24 Dec 2026: ONLY this function from `69365f62`, project `havuz-44f70`, one call for Whitecross afterwards, rollback to `-00001-ger` on a problem. NOT approved: 7b (`createCheckoutSession`), 7c (`firestore.rules`), the terms switch (step 8).
+- **Pre-release (re-measured directly before the deploy):** 173 function pins, 10 Hosting versions, Scheduler, salon hours, K1 enabled:true, `campaignScheduling.enabled=false`, `opsFeatureFlags/bookingTerms` absent, 0 published-terms documents, claims valid, no parallel deploy or Cloud Build, > 69 GiB free; live archive vs candidate differs only in `index` and `bookings/bookingTerms` (src + lib).
+- **Release:** candidate **`69365f6226e9f102dc1b36443404bd40a36b9bf7`** (`work/mkt-terms-extras-on-aa758494`) on live source `aa758494`; archive 194 files / 4,833,217 B, manifest digest `f338bc1d0052b71a857124f34046e684b9abb8831607a424e167b4f22a4005bb`. `-00001-ger` / `1798116153812242` → **`salowngetbookingterms-00002-rom`** / **`1798129451273523`** (2026-12-24T16:24:57Z); served zip sha256 `0d44ead9c924be375cdcdfc6954dd200a591d52f6decc96511bcc20a7c7b7d85`, 194/194 byte-identical; settings and IAM unchanged; 100% traffic.
+- **Live check:** one call for `whitecross` (16:25:22Z): HTTP 200, version `t1-3189505cca650230` (8 h / 2 h). Exactly two documents were written: `bookingTermsPublished/current` (same version) and `bookingTermsVersions/t1-3189505cca650230`. Tenant root, settings and flags unchanged; no ERROR in the project since the call. The deploy itself wrote nothing.
+- **Effect:** none for customers. Nothing reads the pointer yet. It is written for any salon when its booking page asks for the terms and they changed.
+- **Known gap:** the pointer moves only when a page asks. A panel change without a new page load leaves the old version published. It must be closed before 7c / step 8; follow-up in the evidence folder's handoff.
+- **Rollback:** `gcloud run services update-traffic salowngetbookingterms --region europe-west2 --project havuz-44f70 --to-revisions salowngetbookingterms-00001-ger=100` (safe while the terms switch is off).
+- **Main twin:** none; later releases of this function must be built on `69365f62`. **Evidence (owner's Mac):** `~/release-work/mkt-getterms-deploy-20261224/`.
+
 ## R-2026-12-24-L — Hosting: `hosting:whitecrossbarbers-saas` (one-step consent plan, step 6: required booking terms box, one-step marketing choice and panel hours on whitecrossbarbers.com) · **DEPLOYED_VERIFIED (served files == package)**
 
 - **Approval:** owner, 24 Dec 2026 (before the deploy): ONLY step 6, `hosting:whitecrossbarbers-saas` from `298fd161`; on a problem return only this site to `84648c264f5825c0`. Not approved: step 7 onwards, a real booking, a payment.
